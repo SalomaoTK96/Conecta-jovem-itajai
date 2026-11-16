@@ -64,3 +64,45 @@ Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia
 | Commit | `b4827be`, `c16e0c2`; testes `b71d85e` |
 | Reteste | 5 erros → 6ª tentativa 429, mesmo com a senha certa; outro e-mail continua entrando; teste de unidade confirma a liberação depois de 15 min. Passou. |
 
+### DEF-04 · Curingas `%` e `_` na busca do mural
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT17 · OWASP A03 |
+| Como reproduzir | `GET /vagas?q=%` |
+| Esperado | Nenhuma vaga (ninguém escreve `%` no título). |
+| Obtido | Todas as vagas. |
+| Causa | A busca usa `contains` do Prisma, que vira `LIKE '%texto%'`. O `%` digitado virava curinga. Não é injeção de SQL (o Prisma separa o valor do comando), mas a busca não fazia o que o usuario pediu. |
+| Correção | `backend/src/vagas/mural.js` escapa `%`, `_` e `\\` antes de montar a busca. |
+| Commit | `0e02f65`; testes `06634be` |
+| Reteste | `q=%` e `q=_` devolvem 0 vagas. Passou. |
+
+### DEF-05 · Id do endereço com texto depois do número
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT17 · OWASP A03 |
+| Como reproduzir | `GET /vagas/1%20OR%201=1` |
+| Esperado | 404 (não é um id). |
+| Obtido | 200 com a vaga 1. |
+| Causa | As rotas da Sprint 3 liam o id com `parseInt`, que para no primeiro caractere que não é número. As rotas da US07 e US08 já usavam `Number`. |
+| Correção | Troca para `Number(valor)` nas rotas do mural, das candidaturas e das notificações. |
+| Commit | `8fd8ec9` |
+| Reteste | `/vagas/1%20OR%201=1` responde 404. Passou. |
+
+### DEF-06 · `body-parser` e `fast-uri` com falhas conhecidas
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT23 · OWASP A06 |
+| Como reproduzir | `npm audit` em `backend/` |
+| Esperado | Nenhuma falha alta ou crítica. |
+| Obtido | `body-parser` 2.3.0 com falha alta (é ele que lê o corpo de toda requisição) e `fast-uri` com falha moderada. |
+| Causa | Versões antigas travadas no `package-lock.json`. |
+| Correção | `npm audit fix`, que atualiza só dentro das versões permitidas. |
+| Commit | `97063f6` |
+| Reteste | Coberto pelo reteste do DEF-07. |
+
