@@ -235,3 +235,31 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Status | Passou |
 | Evidência | `03-e2e/CT14-E2E03-empresa-validada-pelo-admin.mp4` |
 
+### CT15
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF02 |
+| Tipo | Desempenho (uso normal) |
+| Pré-condições | API no ar com 1.023 vagas |
+| Passos | node test/carga/rotas.js: 100 pedidos em sequência em cada uma das 8 rotas principais |
+| Dados | Conta ana@teste.com |
+| Resultado esperado | p95 de cada rota bem abaixo de 2 s, sem erros |
+| Resultado obtido | p95 de 1,5 ms (/saude) a 60 ms (login, por causa do BCrypt); mural 5,9 ms; 0 erros |
+| Status | Passou |
+| Evidência | `04-desempenho-e-carga/CT15-tempo-das-rotas-uso-normal.json` |
+
+### CT16
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF02 · TS05 |
+| Tipo | Carga |
+| Pré-condições | npm run massa:vagas (1.000 vagas) |
+| Passos | node test/carga/mural.js com 50, 100, 200, 400, 800, 1.200 e 1.600 usuarios, 30 s cada |
+| Dados | Pedidos sorteados entre 9 caminhos do mural |
+| Resultado esperado | Com 100 usuarios, p95 ≤ 2 s e sem erros; achar o ponto de degradação |
+| Resultado obtido | 100 usuarios: p95 228 ms, 534 pedidos/s, 0 erros. Vazão estabiliza em ~520/s; p95 passa de 2 s entre 800 e 1.200 usuarios |
+| Status | Passou |
+| Evidência | 04-desempenho-e-carga/CT16-graficos-carga-50-a-1600-usuarios.png e CT16-resultados-carga.json |
+
