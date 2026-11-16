@@ -193,3 +193,45 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Status | Passou |
 | Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
 
+### CT12
+
+| Campo | Valor |
+|---|---|
+| Requisito | US01 · US03 · US04 · US05 · US09 · US10 · US12 · RN02 |
+| Tipo | Sistema / E2E (Playwright) |
+| Pré-condições | Banco de teste preparado; empresa validada |
+| Passos | Empresa publica vaga; jovem se cadastra, busca no mural, tenta se candidatar (barrado), completa perfil e currículo, se candidata e abre Minhas candidaturas |
+| Dados | Ana Teste, ana@teste.com; filtro Tecnologia + "computadores" |
+| Resultado esperado | "1 vaga encontrada."; aviso de perfil incompleto; "Candidatura enviada! Status: Em análise."; card "Em análise" |
+| Resultado obtido | Todas as telas como o esperado |
+| Status | Passou |
+| Evidência | `03-e2e/CT12-E2E01-jovem-ate-a-candidatura.mp4` |
+
+### CT13
+
+| Campo | Valor |
+|---|---|
+| Requisito | US11 · US12 · US13 · RN08 |
+| Tipo | Sistema / E2E (Playwright) |
+| Pré-condições | Candidatura da CT12 |
+| Passos | Empresa abre candidatos, vê o currículo, aprova e filtra; jovem entra, vê o sino, abre a notificação |
+| Dados | Status Aprovada |
+| Resultado esperado | Aviso "O jovem foi notificado."; sino com 2; histórico "Em análise → Aprovada"; sino cai para 1 |
+| Resultado obtido | Conforme o esperado |
+| Status | Passou |
+| Evidência | `03-e2e/CT13-E2E02-empresa-aprova-jovem-notificado.mp4` |
+
+### CT14
+
+| Campo | Valor |
+|---|---|
+| Requisito | US02 · US06 · US07 · US08 · US09 · RN01 |
+| Tipo | Sistema / E2E (Playwright) |
+| Pré-condições | Admin cadastrado |
+| Passos | Empresa nova se cadastra, vê que não pode publicar, envia 2 PDFs; admin aprova; empresa publica; vaga aparece no mural |
+| Dados | Padaria Nova Ltda, CNPJ 11.444.777/0001-61 |
+| Resultado esperado | Aviso de empresa não validada; "Documentos enviados"; "Decisão registrada"; "Vaga publicada."; vaga no mural |
+| Resultado obtido | Conforme o esperado |
+| Status | Passou |
+| Evidência | `03-e2e/CT14-E2E03-empresa-validada-pelo-admin.mp4` |
+
