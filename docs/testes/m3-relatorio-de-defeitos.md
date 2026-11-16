@@ -1,0 +1,66 @@
+# Relatório de defeitos - M3 · Conecta Jovem Itajaí
+
+Defeitos encontrados pelos testes da M3, com a gravidade na classificação vista em aula: **pequeno** (incomoda, mas não compromete o uso nem os dados), **grande** (compromete uma função ou a segurança, mas tem contorno ou depende de condição específica) e **muito sério** (expõe dados ou contas, ou impede o uso).
+
+Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). Cada correção ganhou um teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão).
+
+## Resumo
+
+| ID | Defeito | Gravidade | Achado por | Caso de teste | Situação |
+|---|---|---|---|---|---|
+| DEF-01 | XSS armazenado: título da vaga com HTML roda como código | Muito sério | Revisão do código + teste E2E | CT22 | Corrigido e retestado |
+| DEF-02 | Respostas sem cabeçalhos de segurança e anunciando o Express | Grande | Teste de integração de segurança | CT20 | Corrigido e retestado |
+| DEF-03 | Login aceita tentativas de senha sem limite (força bruta) | Grande | Teste de integração de segurança | CT21 | Corrigido e retestado |
+| DEF-04 | Busca do mural trata `%` e `_` como curinga | Pequeno | Teste de injeção | CT17 | Corrigido e retestado |
+| DEF-05 | Id do endereço como `1 OR 1=1` é lido como `1` | Pequeno | Teste de injeção | CT17 | Corrigido e retestado |
+| DEF-06 | `body-parser` e `fast-uri` com falhas conhecidas | Grande | `npm audit` | CT23 | Corrigido e retestado |
+| DEF-07 | Prisma 7.10.0 puxando bibliotecas com falhas conhecidas | Grande | `npm audit` | CT23 | Corrigido e retestado |
+| DEF-08 | CORS liberado para qualquer site | Grande | OWASP ZAP | CT20, CT24 | Corrigido e retestado |
+| DEF-09 | Formulários com senha sem `method="post"` | Pequeno | OWASP ZAP | CT24 | Corrigido e retestado |
+
+**Total:** 9 defeitos (1 muito sério, 5 grandes, 3 pequenos). Nenhum continua aberto.
+
+## Detalhes
+
+### DEF-01 · XSS armazenado no título da vaga
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Muito sério |
+| Caso de teste | CT22 · OWASP A03 |
+| Como reproduzir | 1. Entrar como empresa validada. 2. Publicar uma vaga com o título `<img src=x onerror="document.body.dataset.xss=localStorage.getItem('conecta-jovem-token')">`. 3. Clicar em Encerrar. |
+| Esperado | O título aparece como texto. |
+| Obtido | O navegador montou a tag `<img>`, o `onerror` rodou e leu o token da sessão do `localStorage` (print `SEC-XSS-antes.png`). Com esse token, um atacante entraria na conta. |
+| Causa | A função `mostrarAviso` do `frontend/script.js` montava o aviso com `innerHTML`, juntando o título da vaga dentro do HTML. |
+| Correção | `mostrarAviso` passou a criar os elementos e escrever o texto com `textContent`, que nunca vira HTML. |
+| Commit | `3f8cd12`; regressão no E2E `5554ae4` |
+| Reteste | Mesmo título: aparece como texto, nenhuma tag criada, nenhum alerta (vídeo `CT22-SEC07-xss-titulo-da-vaga.mp4` e print `SEC-XSS-depois-aviso.png`). Passou. |
+
+### DEF-02 · Sem cabeçalhos de segurança e anunciando o Express
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT20 · OWASP A05 |
+| Como reproduzir | `curl -I http://localhost:3000/vagas` |
+| Esperado | Cabeçalhos de proteção (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) e nenhum cabeçalho dizendo a tecnologia do servidor. |
+| Obtido | Nenhum cabeçalho de proteção e `X-Powered-By: Express`. |
+| Causa | O Express não manda esses cabeçalhos sozinho, e ninguém tinha configurado. |
+| Correção | Novo `backend/src/seguranca/cabecalhos.js`, aplicado em todas as respostas, e `app.disable("x-powered-by")`. |
+| Commit | `0049b1c` |
+| Reteste | Teste "não anuncia o Express e manda os cabeçalhos de proteção" passou. |
+
+### DEF-03 · Login sem limite de tentativas
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT21 · OWASP A07 |
+| Como reproduzir | Mandar `POST /sessao` com senha errada várias vezes seguidas para a mesma conta. |
+| Esperado | Depois de algumas tentativas, bloquear por um tempo. |
+| Obtido | Todas as tentativas eram aceitas e respondidas com 401, sem limite. Dava para testar senhas sem parar. |
+| Causa | A rota de login não contava os erros. |
+| Correção | Contador de erros por e-mail + IP (`backend/src/seguranca/tentativas.js`): na 5ª senha errada em 15 minutos, o login fica bloqueado por 15 minutos e responde 429 com `Retry-After`. |
+| Commit | `b4827be`, `c16e0c2`; testes `b71d85e` |
+| Reteste | 5 erros → 6ª tentativa 429, mesmo com a senha certa; outro e-mail continua entrando; teste de unidade confirma a liberação depois de 15 min. Passou. |
+
