@@ -106,3 +106,50 @@ Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia
 | Commit | `97063f6` |
 | Reteste | Coberto pelo reteste do DEF-07. |
 
+### DEF-07 · Prisma 7.10.0 com dependências vulneráveis
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT23 · OWASP A06 |
+| Como reproduzir | `npm audit` em `backend/` |
+| Esperado | Nenhuma falha alta ou crítica. |
+| Obtido | Falhas altas em `deepmerge-ts`, `@prisma/config` e `mysql2`, que vêm junto com o Prisma 7.10.0. |
+| Causa | Versão do Prisma. |
+| Correção | Prisma 7.10.0 → 7.10.1 (versão de correção do mesmo Prisma 7, sem troca de ferramenta). |
+| Commit | `7c7abee` |
+| Reteste | `npm audit`: 0 críticas, 0 altas, 0 moderadas (`npm-audit-depois.json`). Os 112 testes de unidade e os 32 de integração continuaram passando. Passou. |
+
+### DEF-08 · CORS liberado para qualquer site
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT20, CT24 · OWASP A05 |
+| Como reproduzir | `curl -H "Origin: https://site-malicioso.com" -I http://localhost:3000/vagas` |
+| Esperado | Sem `Access-Control-Allow-Origin` para um site de fora. |
+| Obtido | `Access-Control-Allow-Origin: *`. Apontado pelo OWASP ZAP como Cross-Domain Misconfiguration (médio). |
+| Causa | `app.use(cors())` sem lista de origens. |
+| Correção | CORS só libera os endereços da variável `CORS_ORIGENS` do `.env`. Sem a variável, só o próprio site. |
+| Commit | `7e38b6d`; teste `5e076d0` |
+| Reteste | Teste "CORS: outro site não recebe permissão" passou; a 2ª varredura do ZAP não acusou mais. Passou. |
+
+### DEF-09 · Formulários com senha sem `method="post"`
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT24 · OWASP A04 |
+| Como reproduzir | Abrir `login.html` com o JavaScript desligado e enviar o formulário. |
+| Esperado | A senha nunca vai para o endereço. |
+| Obtido | Sem JavaScript, o formulário iria por GET e a senha apareceria no endereço e no histórico. Apontado pelo ZAP como Sensitive Information in URL (informativo). |
+| Causa | Os `<form>` de login e de cadastro não diziam o método, e o padrão do HTML é GET. |
+| Correção | `method="post"` nos três formulários. |
+| Commit | `98cd45b` |
+| Reteste | 2ª varredura do ZAP não acusou mais. Passou. |
+
+## Limitações que ficaram (não são defeitos desta entrega)
+
+- O token continua valendo até vencer (8 h), mesmo depois de "Sair", porque o servidor não guarda sessões.
+- A trava de força bruta fica na memória: reiniciar o servidor zera a contagem.
+- O alerta "Absence of Anti-CSRF Tokens" do ZAP é falso positivo aqui: a sessão vai no cabeçalho `Authorization`, não em cookie.
