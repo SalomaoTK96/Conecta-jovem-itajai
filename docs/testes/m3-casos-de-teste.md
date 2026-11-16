@@ -109,3 +109,87 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Status | Passou |
 | Evidência | 01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt e 01-unitarios/CT05-lcov.info |
 
+### CT06
+
+| Campo | Valor |
+|---|---|
+| Requisito | RF01 · RN03 · RNF03 · US01 |
+| Tipo | Integração (API ↔ banco) |
+| Pré-condições | Banco conecta_jovem_teste vazio |
+| Passos | POST /jovens; ler o usuario no banco; repetir o cadastro com o mesmo e-mail |
+| Dados | Ana Teste, Ana@Teste.com, senha1234, 10/05/2007 |
+| Resultado esperado | 201; e-mail gravado em minúsculas; senhaHash em BCrypt; hash fora da resposta; 2º cadastro 409 e 1 conta só |
+| Resultado obtido | 201; ana@teste.com; $2b$10$…; resposta sem senhaHash; 409 e count = 1 |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
+### CT07
+
+| Campo | Valor |
+|---|---|
+| Requisito | RF03 · US03 |
+| Tipo | Integração (API ↔ banco) |
+| Pré-condições | Conta da CT06 |
+| Passos | POST /sessao com senha errada e com a certa; GET /sessao/eu com o token |
+| Dados | ana@teste.com / errada123 e senha1234 |
+| Resultado esperado | Senha errada 401; certa 200 com token; /sessao/eu devolve perfil JOVEM |
+| Resultado obtido | 401; 200; perfil JOVEM e e-mail certo |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
+### CT08
+
+| Campo | Valor |
+|---|---|
+| Requisito | RF06 · RF12 · RN01 · RN06 · US08 · US09 |
+| Tipo | Integração (API ↔ banco) |
+| Pré-condições | Empresa validada e empresa pendente |
+| Passos | Empresa pendente tenta publicar; validada publica; encerra; empresa perde a validação; 45 vagas na paginação |
+| Dados | Vaga "Estágio em suporte de TI", área Tecnologia |
+| Resultado esperado | Pendente 403 e 0 vagas no banco; vaga ABERTA aparece no mural; encerrada some e detalhe 404; empresa não validada some; página 3 com 5 vagas |
+| Resultado obtido | Tudo conforme o esperado |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
+### CT09
+
+| Campo | Valor |
+|---|---|
+| Requisito | RF07 · RN08 · US10 |
+| Tipo | Integração (API ↔ banco) |
+| Pré-condições | Jovem com perfil completo, vaga aberta |
+| Passos | POST /candidaturas; ler candidatura, histórico e notificação no banco |
+| Dados | vagaId da vaga aberta |
+| Resultado esperado | 201; status EM_ANALISE; 1 linha de histórico (de vazio para Em análise); 1 notificação "foi enviada" |
+| Resultado obtido | 201; EM_ANALISE; histórico com statusAnterior nulo; 1 notificação |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
+### CT10
+
+| Campo | Valor |
+|---|---|
+| Requisito | RN05 · RN02 · US10 |
+| Tipo | Integração (concorrência) |
+| Pré-condições | Jovem completo, segunda vaga aberta; jovem Bruno sem perfil |
+| Passos | Disparar 5 POST /candidaturas ao mesmo tempo; Bruno tenta se candidatar |
+| Dados | Mesma vaga nos 5 pedidos |
+| Resultado esperado | Um 201 e quatro 409; 1 candidatura no banco; Bruno 422 com irPara perfil.html e nada gravado |
+| Resultado obtido | [201, 409, 409, 409, 409]; count = 1; Bruno 422 |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
+### CT11
+
+| Campo | Valor |
+|---|---|
+| Requisito | RF13 · RF08 · RF09 · RN04 · RN07 · RN08 · US11 a US13 |
+| Tipo | Integração (API ↔ banco) |
+| Pré-condições | Candidatura da CT09; outra empresa cadastrada |
+| Passos | Empresa dona muda para APROVADA; tenta status inválido; outra empresa lista, abre e muda; jovem marca notificação como lida |
+| Dados | status APROVADA e CONTRATADO |
+| Resultado esperado | Histórico EM_ANALISE→APROVADA; jovem vê o status e 3 não lidas; inválido 400 sem mudar; outra empresa 404 nas 3 rotas e log; notificação lida só pelo dono |
+| Resultado obtido | Tudo conforme o esperado; log "[acesso negado] usuario 2 (empresa)…" |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+
