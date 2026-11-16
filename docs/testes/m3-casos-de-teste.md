@@ -263,3 +263,115 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Status | Passou |
 | Evidência | 04-desempenho-e-carga/CT16-graficos-carga-50-a-1600-usuarios.png e CT16-resultados-carga.json |
 
+### CT17
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A03 (injeção) |
+| Tipo | Segurança |
+| Pré-condições | Mural com vagas |
+| Passos | Mandar SQL na busca, no login e no id do endereço |
+| Dados | q=' OR '1'='1; q='; DROP TABLE "Vaga"; --; q=%; e-mail ' OR 1=1 --; /vagas/1%20OR%201=1 |
+| Resultado esperado | Tratado como texto: 0 vagas, tabela intacta, login 401, id inválido 404 |
+| Resultado obtido | Depois das correções DEF-04 e DEF-05, tudo conforme o esperado (antes: q=% trazia todas e o id "1 OR 1=1" abria a vaga 1) |
+| Status | Passou |
+| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+
+### CT18
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A07 · RF03 |
+| Tipo | Segurança |
+| Pré-condições | Conta de jovem |
+| Passos | Usar token com outro segredo, token vencido, comparar resposta de e-mail inexistente × senha errada |
+| Dados | Tokens forjados |
+| Resultado esperado | 401 para os tokens; mesma resposta para e-mail inexistente e senha errada; hash nunca na resposta |
+| Resultado obtido | Conforme o esperado |
+| Status | Passou |
+| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+
+### CT19
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A01 · RN10 |
+| Tipo | Segurança |
+| Pré-condições | Contas de jovem e empresa |
+| Passos | Cadastro com "perfil": "ADMIN"; jovem nas rotas de admin/empresa; empresa nas de jovem; 6 rotas sem login |
+| Dados | Corpo com perfil ADMIN |
+| Resultado esperado | Conta nasce JOVEM; 403 nas rotas de outro perfil; 401 sem login |
+| Resultado obtido | Conforme o esperado |
+| Status | Passou |
+| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+
+### CT20
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A05 |
+| Tipo | Segurança |
+| Pré-condições | API no ar |
+| Passos | Ler os cabeçalhos da resposta; pedir com Origin de outro site |
+| Dados | Origin: https://site-malicioso.com |
+| Resultado esperado | CSP, nosniff, X-Frame-Options DENY, sem X-Powered-By; CORS sem liberar outro site |
+| Resultado obtido | Depois das correções DEF-02 e DEF-08, conforme o esperado (antes: sem cabeçalhos, X-Powered-By: Express e CORS *) |
+| Status | Passou |
+| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+
+### CT21
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A07 (força bruta) |
+| Tipo | Segurança |
+| Pré-condições | Conta de jovem |
+| Passos | Errar a senha 5 vezes seguidas e tentar de novo, inclusive com a senha certa |
+| Dados | 5 × senha errada |
+| Resultado esperado | Bloqueio temporário (429) e liberação depois de 15 minutos |
+| Resultado obtido | Depois da correção DEF-03: 429 na 6ª tentativa; teste de unidade confirma a liberação em 15 min (antes: tentativas ilimitadas) |
+| Status | Passou |
+| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+
+### CT22
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A03 (XSS) · DEF-01 |
+| Tipo | Segurança / E2E (regressão) |
+| Pré-condições | Empresa validada |
+| Passos | Publicar vaga com título <img src=x onerror=…> e encerrar a vaga |
+| Dados | Título com HTML e JavaScript |
+| Resultado esperado | O título aparece como texto e nenhum script roda |
+| Resultado obtido | Antes: o script rodou e leu o token da sessão. Depois da correção DEF-01: aparece como texto, nenhuma tag <img> criada e nenhum alerta aberto |
+| Status | Passou |
+| Evidência | 03-e2e/CT22-SEC07-xss-titulo-da-vaga.mp4; 05-seguranca/CT22-SEC07-xss-antes-da-correcao.png e CT22-SEC07-xss-depois-da-correcao.png |
+
+### CT23
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP A06 (componentes vulneráveis) |
+| Tipo | Segurança (dependências) |
+| Pré-condições | backend com npm install |
+| Passos | Rodar npm audit antes e depois das atualizações |
+| Dados | package-lock.json |
+| Resultado esperado | Nenhuma falha alta ou crítica |
+| Resultado obtido | Antes: 5 altas e 1 moderada. Depois (DEF-06 e DEF-07): 0 |
+| Status | Passou |
+| Evidência | 05-seguranca/CT23-npm-audit-antes.json e CT23-npm-audit-depois.json |
+
+### CT24
+
+| Campo | Valor |
+|---|---|
+| Requisito | OWASP Top 10 |
+| Tipo | Segurança (varredura) |
+| Pré-condições | API no ar |
+| Passos | OWASP ZAP 2.16.1: spider + ataque ativo, antes e depois das correções |
+| Dados | http://localhost:3000 |
+| Resultado esperado | Nenhum alerta alto; médios corrigidos ou justificados |
+| Resultado obtido | 1ª: 0 alto, 1 médio (CORS). 2ª: 0 alto, 1 médio (anti-CSRF, falso positivo: a sessão não usa cookie) |
+| Status | Passou |
+| Evidência | 05-seguranca/CT24-zap-1-primeira-varredura.html e CT24-zap-2-depois-das-correcoes.html |
+
