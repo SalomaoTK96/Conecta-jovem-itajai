@@ -1,0 +1,69 @@
+{
+  "data": "2026-11-16T23:05:59.001Z",
+  "resultados": [
+    {
+      "rota": "GET /saude",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 0.9,
+      "p95Ms": 1.5,
+      "maximoMs": 5.5
+    },
+    {
+      "rota": "GET /vagas (mural)",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 4.3,
+      "p95Ms": 5.9,
+      "maximoMs": 8.6
+    },
+    {
+      "rota": "GET /vagas?q=atendimento",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 7.3,
+      "p95Ms": 11.9,
+      "maximoMs": 17
+    },
+    {
+      "rota": "GET /vagas/:id (detalhe)",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 2.2,
+      "p95Ms": 3.8,
+      "maximoMs": 8.3
+    },
+    {
+      "rota": "GET /perfil",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 2.5,
+      "p95Ms": 5.8,
+      "maximoMs": 19.6
+    },
+    {
+      "rota": "GET /candidaturas",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 2.1,
+      "p95Ms": 3.9,
+      "maximoMs": 5.3
+    },
+    {
+      "rota": "GET /notificacoes/nao-lidas",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 1.2,
+      "p95Ms": 2.9,
+      "maximoMs": 5.9
+    },
+    {
+      "rota": "POST /sessao (login)",
+      "pedidos": 100,
+      "erros": 0,
+      "mediaMs": 56.4,
+      "p95Ms": 60,
+      "maximoMs": 71.2
+    }
+  ]
+}
