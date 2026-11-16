@@ -375,3 +375,30 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Status | Passou |
 | Evidência | 05-seguranca/CT24-zap-1-primeira-varredura.html e CT24-zap-2-depois-das-correcoes.html |
 
+### CT25
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF05 · US09 · US10 · US12 |
+| Tipo | Usabilidade |
+| Pré-condições | 3 usuarios que não conhecem o sistema; roteiro em docs/testes/m3-usabilidade.md |
+| Passos | Cada usuario faz 5 tarefas sem ajuda; observador anota tempo, erros e pedidos de ajuda; no fim responde o SUS |
+| Dados | Tarefas T1 a T5 do roteiro |
+| Resultado esperado | Pelo menos 4 das 5 tarefas concluídas sem ajuda por usuario; SUS médio ≥ 68 |
+| Resultado obtido | A preencher pela equipe |
+| Status | Não executado |
+| Evidência | 06-usabilidade/CT25-U1… (fichas e gravação de tela) |
+
+### CT26
+
+| Campo | Valor |
+|---|---|
+| Requisito | Regressão (bônus) |
+| Tipo | Regressão (CI) |
+| Pré-condições | Pull request aberto para a main |
+| Passos | GitHub Actions roda os testes de unidade com cobertura e os de integração com PostgreSQL |
+| Dados | .github/workflows/ci.yml |
+| Resultado esperado | Os dois jobs verdes; se um teste falha, o merge fica bloqueado |
+| Resultado obtido | A preencher no primeiro pull request (print da aba Checks) |
+| Status | Não executado |
+| Evidência | Print da aba Checks do PR |
