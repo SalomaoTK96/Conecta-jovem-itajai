@@ -64,12 +64,16 @@ model Usuario {
   senhaHash String // RNF03: só o hash bcrypt entra aqui, nunca a senha
   perfil    PerfilUsuario
   criadoEm  DateTime      @default(now())
+  // TS07 (LGPD): preenchido quando o usuario pede a exclusão da conta. Daí
+  // em diante ele não entra mais, nem com um token que ainda não venceu.
+  excluidoEm DateTime?
 
   jovem                Jovem?
   empresa              Empresa?
   notificacoes         Notificacao[]
   alteracoesDeStatus   HistoricoCandidatura[] @relation("AlteradoPor")
   validacoesAnalisadas SolicitacaoValidacao[] @relation("AnalisadoPor")
+  pedidoDeExclusao     PedidoExclusao?
 }
 
 model Jovem {
@@ -249,4 +253,16 @@ model Notificacao {
 
   destinatario Usuario      @relation(fields: [destinatarioId], references: [id])
   candidatura  Candidatura? @relation(fields: [candidaturaId], references: [id])
+}
+
+// TS07 (RNF08 · LGPD): pedido de exclusão da conta. Fica guardado depois de
+// concluído, só com as datas, como registro de que o pedido foi atendido.
+model PedidoExclusao {
+  id           Int       @id @default(autoincrement())
+  usuarioId    Int       @unique
+  solicitadoEm DateTime  @default(now())
+  prazo        DateTime // solicitadoEm + 15 dias corridos
+  concluidoEm  DateTime?
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
 }
