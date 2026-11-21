@@ -853,6 +853,54 @@ if (formularioDePerfil) {
     });
 
     carregarPerfil();
+
+    // TS07 (LGPD): pedido de exclusão da conta.
+    const botaoExcluir = formularioDePerfil.querySelector("#botao-excluir-conta");
+    const avisoExclusao = formularioDePerfil.querySelector("#aviso-exclusao");
+    const campoSenha = formularioDePerfil.querySelector("#senha-exclusao");
+
+    botaoExcluir?.addEventListener("click", async () => {
+        avisoExclusao.hidden = true;
+
+        if (!campoSenha.value) {
+            mostrarAviso(avisoExclusao, "erro", "Digite sua senha para confirmar.");
+            campoSenha.focus();
+            return;
+        }
+
+        // Última chance: confirm() é simples e o leitor de tela lê a pergunta.
+        if (!window.confirm("Tem certeza? Sua conta e seus dados pessoais serão apagados e isso não tem volta.")) {
+            return;
+        }
+
+        botaoExcluir.disabled = true;
+        try {
+            const resposta = await chamarComToken("/conta/exclusao", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ senha: campoSenha.value }),
+            });
+            const corpo = await resposta.json().catch(() => ({}));
+
+            if (resposta.ok) {
+                const prazo = new Date(corpo.prazo).toLocaleDateString("pt-BR");
+                const texto = corpo.concluidoEm
+                    ? "Conta excluída. Seus dados pessoais foram apagados."
+                    : `Pedido registrado. Seus dados serão apagados até ${prazo}.`;
+                esquecerToken();
+                mostrarAviso(avisoExclusao, "sucesso", texto);
+                setTimeout(() => { window.location.href = "index.html"; }, 4000);
+                return;
+            }
+
+            const mensagens = (corpo.erros || []).map((e) => e.mensagem);
+            mostrarAviso(avisoExclusao, "erro", "Não foi possível pedir a exclusão:", mensagens);
+            botaoExcluir.disabled = false;
+        } catch (erro) {
+            mostrarAviso(avisoExclusao, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+            botaoExcluir.disabled = false;
+        }
+    });
 }
 
 // =========================
