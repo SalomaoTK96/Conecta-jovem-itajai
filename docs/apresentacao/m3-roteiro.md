@@ -1,0 +1,98 @@
+# Roteiro da apresentação - M3 · Conecta Jovem Itajaí
+
+Apresentação de 15 a 20 minutos: 12 slides, a demonstração ao vivo, os testes rodando ao vivo e o defeito encontrado e corrigido. Os slides estão no Claude (Apresentação M3), com as falas nas notas de cada slide.
+
+## Tempo por parte
+
+| Slide | Parte | Tempo |
+|---|---|---|
+| Capa | Equipe e objetivo | 0:30 |
+| 1 | Plano de testes (pirâmide e escopo) | 1:30 |
+| 2 | Casos de teste | 1:30 |
+| 3 | **Demonstração ao vivo** | 3:00 |
+| 4 | **Testes rodando ao vivo** | 2:00 |
+| 5 | Integração e E2E | 1:30 |
+| 6 | Desempenho e carga | 1:30 |
+| 7 | Segurança | 1:30 |
+| 8 | **Defeito encontrado e corrigido (XSS)** | 2:00 |
+| 9 | Relatório de defeitos | 1:00 |
+| 10 | Usabilidade | 1:30 |
+| 11 | Regressão no GitHub | 1:00 |
+| 12 | Lições aprendidas | 1:00 |
+| | **Total** | **cerca de 19 min** |
+
+Quem fala cada parte: a equipe divide. Sugestão: cada integrante apresenta 4 slides e um deles conduz a demonstração.
+
+## Antes da aula (no computador que vai apresentar)
+
+No terminal do VS Code, dentro de `backend/`:
+
+```
+git checkout main
+git pull
+npm install
+npx playwright install chromium
+npm run massa:vagas
+npm start
+```
+
+Deixe abertos:
+
+1. Aba 1: `http://localhost:3000/vagas.html` (mural, sem login).
+2. Aba 2: o vídeo `M3-Demonstracao-Conecta-Jovem-Itajai.mp4` (plano B), já pausado no começo.
+3. Um segundo terminal em `backend/`, limpo, para rodar os testes.
+
+Antes, crie pela tela uma empresa, valide pelo admin e publique a vaga "Estágio em suporte de TI" (Tecnologia, Itajaí), para a demonstração ter uma vaga conhecida. Ou use o mesmo roteiro do E2E03.
+
+## Demonstração ao vivo (slide 3)
+
+| # | Fazer | Mostrar |
+|---|---|---|
+| 1 | Mural: área Tecnologia, cidade Itajaí, palavra "computadores", Buscar | Filtros combinados e paginação (US09) |
+| 2 | Abrir a vaga → "Entrar para se candidatar" → criar conta de jovem | O login volta para a mesma vaga (US10) |
+| 3 | Clicar em Candidatar-se | Barrado: "Complete seu perfil" com o link (RN02) |
+| 4 | Completar perfil e currículo, voltar e se candidatar | "Candidatura enviada! Status: Em análise." |
+| 5 | Sair, entrar como empresa → Minhas vagas → Ver candidatos | Currículo sem endereço nem data de nascimento (LGPD) |
+| 6 | Mudar o status para Aprovada | "O jovem foi notificado." (RN08) |
+| 7 | Sair, entrar como o jovem | Sino com contador → notificação → histórico (US12, US13) |
+
+**Se algo falhar:** não tente consertar na frente da turma. Diga "vou mostrar pelo vídeo" e dê play no plano B. Ele mostra o mesmo fluxo com legendas, em 2 minutos.
+
+## Testes rodando ao vivo (slide 4)
+
+No segundo terminal, dentro de `backend/`:
+
+```
+npm run test:cobertura
+```
+Mostrar no fim: `pass 112`, `fail 0` e a tabela com `all files` acima de 99% das linhas.
+
+```
+npm run test:integracao
+```
+Mostrar `pass 32`. Precisa do `DATABASE_URL_TESTE` no `.env`, com um banco que termine em `_teste`.
+
+```
+npx playwright test fluxo1 --headed
+```
+O navegador abre sozinho e faz o fluxo do jovem. Leva uns 10 segundos.
+
+**Se sobrar tempo, mostrar um teste pegando um erro:** em `src/jovens/regras.js`, mude a idade mínima de 14 para 15, rode `npm test` e mostre o teste de valor-limite falhando ("14 anos → aceita"). Depois desfaça com `git checkout src/jovens/regras.js`.
+
+## Defeito encontrado e corrigido (slide 8)
+
+1. Mostrar o print de antes: a faixa vermelha com o token lido pelo código.
+2. Explicar a causa (`innerHTML`) e a correção (`textContent`).
+3. Ao vivo, se der tempo: como empresa, publicar uma vaga com o título `<img src=x onerror=alert(1)>` e clicar em Encerrar. O título aparece como texto e nenhum alerta abre.
+4. Dizer que o teste E2E SEC07 repete esse ataque em todo pull request.
+
+## Perguntas que a professora pode fazer
+
+| Pergunta | Resposta curta |
+|---|---|
+| Por que cobertura de 99% e não 100%? | Faltam 4 linhas de `curriculo.js` que só rodam com dado corrompido. 100% não é meta: não existe testar 100% de uma aplicação. |
+| Caixa-preta ou caixa-branca? | As duas. Unidade usa caixa-branca (cobertura de ramos) e caixa-preta (valor-limite, partição, tabela de decisão). Integração e E2E são caixa-preta. |
+| Erro, defeito ou falha? | O erro foi do desenvolvedor (usar `innerHTML` com texto do usuario), o defeito ficou no código e a falha foi o token aparecendo na tela. |
+| Como sabem que o defeito não volta? | O teste automatizado de cada defeito roda no GitHub em todo pull request; se falhar, o merge é bloqueado. |
+| Por que não testaram com 5 jovens, como diz o TS06? | A M3 pede 3 usuarios; o TS06, com 5 jovens do público-alvo, fica para a Sprint 4. |
+| O teste de carga é confiável? | Os números são um piso: a API e o gerador de carga rodaram na mesma máquina, com 2 vCPU. Mesmo assim a meta foi batida com folga. |
