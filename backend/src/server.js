@@ -5,6 +5,7 @@ const http = require("http");
 const https = require("https");
 const app = require("./app");
 const { agendarEncerramento } = require("./vagas/encerrar-vencidas");
+const { agendarExclusoes } = require("./contas/processar-exclusoes");
 
 const porta = process.env.PORT || 3000;
 
@@ -44,3 +45,6 @@ if (!process.env.HTTPS_CERT || !process.env.HTTPS_KEY) {
 
 // RN06: encerra as vagas vencidas agora e depois de hora em hora.
 agendarEncerramento();
+
+// TS07: conclui os pedidos de exclusão de conta que ficaram pendentes.
+agendarExclusoes();
