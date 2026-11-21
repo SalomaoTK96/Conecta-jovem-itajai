@@ -90,7 +90,7 @@ O navegador abre sozinho e faz o fluxo do jovem. Leva uns 10 segundos.
 
 | Pergunta | Resposta curta |
 |---|---|
-| Por que cobertura de 99% e não 100%? | Faltam 4 linhas de `curriculo.js` que só rodam com dado corrompido. 100% não é meta: não existe testar 100% de uma aplicação. |
+| Por que cobertura de 99% e não 100%? | Faltam 4 linhas de `curriculo.js`: as mensagens de experiência sem empresa ou sem cargo, que não ganharam teste próprio. A meta era 60%, e 100% de cobertura não quer dizer sistema sem defeito: não existe testar 100% de uma aplicação. |
 | Caixa-preta ou caixa-branca? | As duas. Unidade usa caixa-branca (cobertura de ramos) e caixa-preta (valor-limite, partição, tabela de decisão). Integração e E2E são caixa-preta. |
 | Erro, defeito ou falha? | O erro foi do desenvolvedor (usar `innerHTML` com texto do usuario), o defeito ficou no código e a falha foi o token aparecendo na tela. |
 | Como sabem que o defeito não volta? | O teste automatizado de cada defeito roda no GitHub em todo pull request; se falhar, o merge é bloqueado. |
