@@ -15,10 +15,11 @@ O ciclo de testes da M3 seguiu o plano de testes (`m3-plano-de-testes.md`) e cob
 | Desempenho | 8 rotas principais, 100 pedidos cada | p95 entre 1,5 ms e 60 ms, sem erros |
 | Carga | Mural com 1.023 vagas, de 50 a 1.600 usuarios | 100 usuarios: p95 de 228 ms (meta do RNF02: 2 s); 0 erros em todos os cenários |
 | Segurança | OWASP Top 10: testes automatizados, `npm audit` e 2 varreduras do OWASP ZAP | 9 defeitos encontrados e corrigidos; `npm audit` zerado; ZAP sem alerta alto |
-| Usabilidade | 3 usuarios, 5 tarefas e questionário SUS | *a preencher pela equipe (seção 4)* |
-| Regressão | GitHub Actions roda unidade + integração em todo pull request | *print da aba Checks do PR (CT26)* |
+| Usabilidade (automática) | Lighthouse nas 6 telas públicas, antes e depois | Acessibilidade 100 em todas; 2 defeitos achados e corrigidos (DEF-10, DEF-11) |
+| Usabilidade (com pessoas) | 3 usuarios, 5 tarefas e questionário SUS | *a preencher pela equipe (seção 4)* |
+| Regressão | GitHub Actions roda unidade + integração em todo pull request | PR #17 verde com os testes de unidade e a cobertura; o job de integração roda quando o PR #24 apontar para a main |
 
-**Casos de teste:** 26 no total (`m3-casos-de-teste.md`). 24 passaram e 2 dependem da equipe (usabilidade e print do CI).
+**Casos de teste:** 27 no total (`m3-casos-de-teste.md`). 25 passaram (o CT26 em parte) e 1 depende da equipe (CT25, usabilidade com pessoas).
 
 ## 2. Principais achados
 
@@ -27,10 +28,10 @@ O ciclo de testes da M3 seguiu o plano de testes (`m3-plano-de-testes.md`) e cob
 | Gravidade | Quantidade | Defeitos |
 |---|---|---|
 | Muito sério | 1 | DEF-01: XSS armazenado no título da vaga, que permitia roubar o token da sessão |
-| Grande | 5 | DEF-02 (cabeçalhos), DEF-03 (força bruta no login), DEF-06 e DEF-07 (bibliotecas vulneráveis), DEF-08 (CORS aberto) |
-| Pequeno | 3 | DEF-04 (curingas na busca), DEF-05 (id com texto), DEF-09 (formulário sem POST) |
+| Grande | 6 | DEF-02 (cabeçalhos), DEF-03 (força bruta no login), DEF-06 e DEF-07 (bibliotecas vulneráveis), DEF-08 (CORS aberto), DEF-10 (mural pulando na tela) |
+| Pequeno | 4 | DEF-04 (curingas na busca), DEF-05 (id com texto), DEF-09 (formulário sem POST), DEF-11 (ícone faltando) |
 
-Todos foram corrigidos e retestados, e cada um ganhou um teste automatizado de regressão (`m3-relatorio-de-defeitos.md`).
+Todos foram corrigidos e retestados (`m3-relatorio-de-defeitos.md`). DEF-01 a DEF-09 ganharam um teste automatizado de regressão; DEF-10 e DEF-11 são conferidos rodando o Lighthouse de novo.
 
 **O defeito mais importante foi o DEF-01.** A tela montava os avisos com `innerHTML`. Uma empresa podia cadastrar uma vaga com código no título, e esse código rodava no navegador e lia o token de login. Ele foi achado lendo o código que monta os avisos e confirmado com o teste E2E, que mostrou o token sendo lido (print `SEC-XSS-antes.png`). Depois da correção, o mesmo teste mostra o título como texto.
 
@@ -55,7 +56,8 @@ Todos foram corrigidos e retestados, e cada um ganhou um teste automatizado de r
 3. **Todo texto que vem do usuario precisa ser tratado como texto.** A correção do DEF-01 foi pequena (`textContent` em vez de `innerHTML`), mas o estrago possível era grande.
 4. **Banco separado para teste é obrigatório.** Os testes apagam os dados a cada execução. A trava que exige o nome terminando em `_teste` evita apagar o banco de desenvolvimento por engano.
 5. **Medir antes de otimizar.** O teste de carga mostrou que o banco não era o problema. Sem a medição, a tentação seria mexer nas consultas, que já levam menos de 1 ms.
-6. **Rodar os testes no GitHub em todo pull request** transforma cada teste em teste de regressão de graça: um defeito corrigido não volta sem alguém perceber.
+6. **Teste de carga não mostra tudo sobre desempenho.** O mural respondia em 6 ms, mas o Lighthouse mostrou a tela pulando quando as vagas chegavam (DEF-10). Tempo de resposta e experiência de quem usa são medidas diferentes.
+7. **Rodar os testes no GitHub em todo pull request** transforma cada teste em teste de regressão de graça: um defeito corrigido não volta sem alguém perceber.
 
 ## 4. Usabilidade (a preencher pela equipe)
 
@@ -88,4 +90,5 @@ Drive da disciplina, uma pasta por tipo de teste, com cada arquivo começando pe
 | `03-e2e` | Vídeos dos fluxos e saída do `npm run test:e2e` (CT12 a CT14, CT22) |
 | `04-desempenho-e-carga` | Tempos das rotas, resultados e gráficos da carga (CT15, CT16) |
 | `05-seguranca` | Saída dos testes de segurança, prints do XSS, `npm audit` e relatórios do ZAP (CT17 a CT24) |
-| `06-usabilidade` | Gravações, fichas e SUS (CT25) |
+| `06-usabilidade` | Relatórios do Lighthouse antes e depois (CT27); gravações, fichas e SUS (CT25) |
+| `07-regressao-ci` | Prints do GitHub Actions no PR #17 (CT26) |
