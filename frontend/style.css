@@ -2491,3 +2491,15 @@ select:focus-visible {
   font-size: 0.75rem;
   font-weight: 700;
 }
+
+/* DEF-10: quando a lista chega da API a página passa a ter rolagem, a barra
+   aparece e tudo que é centralizado anda para o lado. O Lighthouse mediu esse
+   pulo no mural (CLS 0,77). Reservar o espaço da barra desde o início evita o
+   pulo, e nas telas de lista o painel fica preso no topo em vez de centralizado. */
+html {
+  scrollbar-gutter: stable;
+}
+
+.auth-section:has(.painel-mural, .painel-candidatos, .painel-minhas-candidaturas, .painel-notificacoes, .painel-vagas) {
+  align-items: flex-start;
+}
