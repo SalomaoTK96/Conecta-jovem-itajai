@@ -140,3 +140,20 @@ describe("SEC06: força bruta no login (A07)", () => {
     await api().post("/sessao").send({ email: "ana@teste.com", senha: SENHA }).expect(200);
   });
 });
+
+test("TS08: rota de saúde confere o banco", async () => {
+  const resposta = await api().get("/saude/banco").expect(200);
+  assert.equal(resposta.body.banco, "ok");
+});
+
+test("TS08: com HTTPS forçado, a saúde responde em HTTP e o resto redireciona", async () => {
+  const antes = process.env.FORCAR_HTTPS;
+  process.env.FORCAR_HTTPS = "true";
+  try {
+    await api().get("/saude").expect(200);
+    await api().get("/saude/banco").expect(200);
+    await api().get("/vagas").expect(301);
+  } finally {
+    process.env.FORCAR_HTTPS = antes;
+  }
+});
