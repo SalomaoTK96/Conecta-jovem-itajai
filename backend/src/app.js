@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const forcarHttps = require("./https");
 const { cabecalhosDeSeguranca } = require("./seguranca/cabecalhos");
+const { bloquearContaExcluida } = require("./contas/conta-ativa");
 
 const app = express();
 
@@ -31,6 +32,9 @@ app.use(cors({ origin: origensPermitidas.length ? origensPermitidas : false }));
 
 // Sem esta linha, req.body chega vazio quando a tela manda JSON.
 app.use(express.json());
+
+// TS07: token de conta excluída não passa, mesmo antes de vencer.
+app.use(bloquearContaExcluida);
 
 // Rota de saúde: serve para saber se a API está de pé sem depender de banco
 // nem de login. É o que o monitoramento do TS08 vai consultar depois.

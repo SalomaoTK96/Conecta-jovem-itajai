@@ -55,7 +55,9 @@ rotas.post("/", async (req, res) => {
 
     const senhaConfere = await conferirSenha(senha, hashParaConferir);
 
-    if (!usuario || !senhaConfere) {
+    // TS07: conta com exclusão pedida não entra mais, com a mesma resposta
+    // de senha errada, para não revelar que a conta existia.
+    if (!usuario || !senhaConfere || usuario.excluidoEm) {
       tentativas.registrarErro(chave);
       return res.status(401).json(RECUSA);
     }
