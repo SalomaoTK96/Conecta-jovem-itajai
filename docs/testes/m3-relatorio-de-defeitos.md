@@ -2,7 +2,7 @@
 
 Defeitos encontrados pelos testes da M3, com a gravidade na classificação vista em aula: **pequeno** (incomoda, mas não compromete o uso nem os dados), **grande** (compromete uma função ou a segurança, mas tem contorno ou depende de condição específica) e **muito sério** (expõe dados ou contas, ou impede o uso).
 
-Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). Cada correção ganhou um teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão).
+DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). DEF-10 e DEF-11 foram corrigidos na branch `m3-lighthouse` em 21/11/2026. As correções de DEF-01 a DEF-09 ganharam um teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão). DEF-10 e DEF-11 são conferidos rodando o Lighthouse de novo.
 
 ## Resumo
 
@@ -17,8 +17,10 @@ Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia
 | DEF-07 | Prisma 7.10.0 puxando bibliotecas com falhas conhecidas | Grande | `npm audit` | CT23 | Corrigido e retestado |
 | DEF-08 | CORS liberado para qualquer site | Grande | OWASP ZAP | CT20, CT24 | Corrigido e retestado |
 | DEF-09 | Formulários com senha sem `method="post"` | Pequeno | OWASP ZAP | CT24 | Corrigido e retestado |
+| DEF-10 | Mural pula para o lado quando as vagas chegam (CLS 0,766) | Grande | Lighthouse | CT27 | Corrigido e retestado |
+| DEF-11 | Erro 404 do `favicon.ico` no console de todas as telas | Pequeno | Lighthouse | CT27 | Corrigido e retestado |
 
-**Total:** 9 defeitos (1 muito sério, 5 grandes, 3 pequenos). Nenhum continua aberto.
+**Total:** 11 defeitos (1 muito sério, 6 grandes, 4 pequenos). Nenhum continua aberto.
 
 ## Detalhes
 
@@ -147,6 +149,34 @@ Todos foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia
 | Correção | `method="post"` nos três formulários. |
 | Commit | `98cd45b` |
 | Reteste | 2ª varredura do ZAP não acusou mais. Passou. |
+
+### DEF-10 · Mural pula para o lado quando as vagas chegam
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT27 · RNF02 |
+| Como reproduzir | Abrir `vagas.html` com 1.000 vagas no banco e rodar o Lighthouse (perfil desktop). |
+| Esperado | CLS (quanto a tela se mexe sozinha) de até 0,1. |
+| Obtido | CLS 0,766 e nota de desempenho 76. Quem começa a ler ou vai clicar num filtro vê a tela andar. |
+| Causa | A página nasce curta, sem barra de rolagem. Quando as 20 vagas chegam da API, a barra aparece, a largura útil diminui e todo o conteúdo centralizado anda para o lado de uma vez. |
+| Correção | `scrollbar-gutter: stable` no `html`, que reserva o espaço da barra desde o início. As telas de lista também passaram a ficar presas no topo em vez de centralizadas. |
+| Commit | `00e646c` |
+| Reteste | CLS 0,098 e desempenho 98. Os 112 testes de unidade e os 4 E2E continuaram passando. Passou. |
+
+### DEF-11 · Erro 404 do ícone em todas as telas
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT27 |
+| Como reproduzir | Abrir qualquer tela com o console do navegador aberto. |
+| Esperado | Console sem erros. |
+| Obtido | `Failed to load resource: 404 (Not Found)` para `/favicon.ico`. O Lighthouse tirou nota de boas práticas (96). |
+| Causa | O navegador sempre pede o ícone do site, e o projeto não tinha um. |
+| Correção | `frontend/favicon.ico` com o "CJ" da marca. |
+| Commit | `d05564c` |
+| Reteste | Boas práticas 100 nas 6 telas. Passou. |
 
 ## Limitações que ficaram (não são defeitos desta entrega)
 
