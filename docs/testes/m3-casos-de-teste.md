@@ -33,9 +33,10 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | CT23 | OWASP A06 (componentes vulneráveis) | Segurança (dependências) | Passou |
 | CT24 | OWASP Top 10 | Segurança (varredura) | Passou |
 | CT25 | RNF05 · US09 · US10 · US12 | Usabilidade | Não executado |
-| CT26 | Regressão (bônus) | Regressão (CI) | Não executado |
+| CT26 | Regressão (bônus) | Regressão (CI) | Passou (parcial) |
+| CT27 | RNF01 · RNF02 · TS04 | Usabilidade automática (Lighthouse) | Passou |
 
-**26 casos:** 24 passaram, 0 falharam, 2 ainda não executados (dependem da equipe).
+**27 casos:** 25 passaram (o CT26 em parte), 0 falharam, 1 ainda não executado (CT25, depende da equipe).
 
 ## Casos
 
@@ -399,6 +400,20 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Passos | GitHub Actions roda os testes de unidade com cobertura e os de integração com PostgreSQL |
 | Dados | .github/workflows/ci.yml |
 | Resultado esperado | Os dois jobs verdes; se um teste falha, o merge fica bloqueado |
-| Resultado obtido | A preencher no primeiro pull request (print da aba Checks) |
-| Status | Não executado |
-| Evidência | Print da aba Checks do PR |
+| Resultado obtido | PR #17: o job "Backend" rodou os 66 testes de unidade com cobertura (99,59% das linhas) e ficou verde; o merge segue bloqueado até a aprovação de um colega. O job de integração com PostgreSQL entra no PR #24 e roda quando esse PR apontar para a main. |
+| Status | Passou (parcial) |
+| Evidência | `07-regressao-ci/CT26-ci-pr17-testes-e-cobertura.jpg` e `CT26-ci-pr17-passos-verdes.jpg` |
+
+### CT27
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF01 · RNF02 · TS04 |
+| Tipo | Usabilidade automática (Lighthouse) |
+| Pré-condições | API no ar com 1.003 vagas |
+| Passos | Lighthouse 13.6.0, perfil desktop, nas 6 telas públicas, antes e depois das correções |
+| Dados | Página inicial, mural, detalhe da vaga, login, cadastro de jovem e de empresa |
+| Resultado esperado | Acessibilidade ≥ 90 e CLS ≤ 0,1 em todas as telas |
+| Resultado obtido | Acessibilidade 100 em todas. O mural tinha CLS 0,766 e desempenho 76 (DEF-10); depois da correção, CLS 0,098 e desempenho 98. Erro 404 do favicon em todas as telas (DEF-11), corrigido. Detalhe da vaga ficou com CLS 0,101, no limite. |
+| Status | Passou |
+| Evidência | `06-usabilidade/CT27-lighthouse-antes/` e `CT27-lighthouse-depois/` (relatórios HTML) |

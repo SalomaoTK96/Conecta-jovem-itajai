@@ -49,6 +49,7 @@ A estratégia segue a **pirâmide de testes**: muitos testes de unidade, rápido
 | Desempenho e carga | Tempo de resposta em uso normal e com 50 a 1.600 usuarios | Medição de média, p95, p99, vazão e taxa de erro | 8 rotas + 7 cenários de carga |
 | Segurança | OWASP Top 10: injeção, XSS, autenticação, controle de acesso, configuração | Testes automatizados de ataque, `npm audit` e OWASP ZAP | 16 testes + 2 varreduras |
 | Usabilidade | Se usuarios reais conseguem fazer as tarefas principais sozinhos | Teste com 3 usuarios, tarefas observadas e questionário SUS | 5 tarefas × 3 usuarios |
+| Usabilidade automática | Acessibilidade, estabilidade da tela e boas práticas das telas públicas | Lighthouse, antes e depois das correções | 6 telas |
 | Regressão | Nada que funcionava deixa de funcionar | GitHub Actions roda os testes de unidade e de integração em todo pull request | a cada PR |
 
 Técnicas de caixa-preta aplicadas, com exemplos:
@@ -67,6 +68,7 @@ Técnicas de caixa-preta aplicadas, com exemplos:
 | Script próprio em Node (`test/carga/*.js`) | Desempenho e carga: média, p95, p99, vazão e erros |
 | `npm audit` | Falhas conhecidas nas bibliotecas |
 | OWASP ZAP 2.16.1 | Varredura de segurança (spider + ataque ativo) |
+| Lighthouse 13.6 | Acessibilidade, desempenho da tela (CLS, LCP), boas práticas e SEO |
 | GitHub Actions | Integração contínua e regressão a cada pull request |
 | Trello | Acompanhamento das tarefas de teste |
 
