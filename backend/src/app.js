@@ -3,6 +3,7 @@ const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const forcarHttps = require("./https");
+const banco = require("./banco");
 const { cabecalhosDeSeguranca } = require("./seguranca/cabecalhos");
 const { bloquearContaExcluida } = require("./contas/conta-ativa");
 
@@ -44,6 +45,18 @@ app.get("/saude", (req, res) => {
     servico: "Conecta Jovem Itajai",
     horario: new Date().toISOString(),
   });
+});
+
+// TS08: a mesma coisa, mas conferindo o banco. O monitoramento externo chama
+// esta: API de pé com banco fora do ar também é sistema fora do ar.
+app.get("/saude/banco", async (req, res) => {
+  try {
+    await banco.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", banco: "ok", horario: new Date().toISOString() });
+  } catch (falha) {
+    console.error("Banco fora do ar na verificação de saúde:", falha.message);
+    res.status(503).json({ status: "erro", banco: "fora do ar", horario: new Date().toISOString() });
+  }
 });
 
 // As rotas de cada item do backlog entram aqui embaixo, uma linha por assunto.

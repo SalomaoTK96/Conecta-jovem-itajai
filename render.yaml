@@ -1,0 +1,43 @@
+# TS08 (RNF05): publicação no Render (https://render.com) pelo Blueprint.
+# No painel: New > Blueprint > escolher este repositório. O Render lê este
+# arquivo, cria o banco e o serviço e liga os dois. Passo a passo em
+# docs/publicacao/ts08-publicacao.md.
+
+services:
+  - type: web
+    name: conecta-jovem-itajai
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    # As migrações rodam antes de subir. No plano grátis não existe o passo
+    # de "pre-deploy", então vão junto com o start.
+    startCommand: npx prisma migrate deploy && npm start
+    # O Render chama esta rota de tempos em tempos; se parar de responder,
+    # ele reinicia o serviço e marca o deploy como com problema.
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: conecta-jovem-banco
+          property: connectionString
+      # Gerado pelo Render: ninguém do grupo precisa ver nem guardar.
+      - key: JWT_SECRET
+        generateValue: true
+      # O Render já entrega HTTPS com certificado; isto redireciona o HTTP e manda o HSTS.
+      - key: FORCAR_HTTPS
+        value: "true"
+      # Pedidos na hora de criar o Blueprint. Não vão para o repositório.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+
+databases:
+  - name: conecta-jovem-banco
+    plan: free
+    databaseName: conecta_jovem
+    postgresMajorVersion: "16"

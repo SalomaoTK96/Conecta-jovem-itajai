@@ -155,4 +155,16 @@ describe("TS02: HTTPS", () => {
 
     process.env.FORCAR_HTTPS = "false";
   });
+
+  test("TS08: com HTTPS forçado, a rota de saúde passa em HTTP sem redirecionar", () => {
+    const antes = process.env.FORCAR_HTTPS;
+    process.env.FORCAR_HTTPS = "true";
+    try {
+      let seguiu = false;
+      forcarHttps({ secure: false, method: "GET", originalUrl: "/saude/banco" }, respostaFalsa(), () => (seguiu = true));
+      assert.equal(seguiu, true);
+    } finally {
+      process.env.FORCAR_HTTPS = antes;
+    }
+  });
 });
