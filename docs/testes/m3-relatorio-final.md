@@ -94,7 +94,7 @@ O roteiro, a ficha de observação e o questionário SUS estão prontos em `m3-u
 
 ## 6. Onde estão as evidências
 
-Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de teste. Cada arquivo começa pelo ID do caso de teste ou do defeito, e os da 1ª execução terminam com `16-11-2026`.
+Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de teste. Cada arquivo começa pelo ID do caso de teste ou do defeito. Os prints e logs trazem a data e a hora visíveis; os relatórios do ZAP, do `npm audit` e do Lighthouse de 16/11 (com `16-11` no nome) trazem a data dentro do próprio relatório.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -105,4 +105,4 @@ Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de t
 | `04-desempenho-e-carga` | Tempos das rotas, resultados e gráficos da carga de 50 a 1.600 usuarios (CT15, CT16) |
 | `05-seguranca` | Testes de segurança e LGPD, `npm audit` (29/11 e 16/11), prints do XSS e relatórios do ZAP (CT17 a CT24, CT28) |
 | `06-usabilidade-e-acessibilidade` | Lighthouse de 29/11 (com o resumo em print), de 16/11 (antes e depois) e o relatório do DEF-13 antes da correção (CT27) |
-| `07-regressao` | GitHub Actions na `main` e no PR #30 (DEF-12), suítes reexecutadas depois do DEF-13 e prints do PR #17 (CT26) |
+| `07-regressao` | GitHub Actions na `main`, no PR #30 (DEF-12) e no PR #17, e as suítes reexecutadas depois das correções (CT26) |
