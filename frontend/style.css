@@ -319,6 +319,14 @@ select:focus-visible {
     color: var(--primary);
 }
 
+/* No tema escuro o branco translúcido virava um cinza médio e o azul claro
+   do texto quase sumia (contraste de 1,1:1). Aqui o fundo é o próprio
+   azul bem fraco por cima do fundo escuro, e o texto passa de 6:1. */
+[data-theme="dark"] .hero-badge {
+    background: rgb(96 165 250 / 12%);
+    border-color: rgb(96 165 250 / 30%);
+}
+
 .hero h1 {
     max-width: 650px;
     margin-bottom: 20px;
