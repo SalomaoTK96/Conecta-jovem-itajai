@@ -348,7 +348,7 @@ Execuções: a primeira em 16/11/2026 e a reexecução completa em 29/11/2026, s
 | Resultado esperado | O título aparece como texto e nenhum script roda |
 | Resultado obtido | Antes: o script rodou e leu o token da sessão. Depois da correção DEF-01: aparece como texto, nenhuma tag <img> criada e nenhum alerta aberto |
 | Status | Passou |
-| Evidência | `03-e2e/CT22-SEC07-xss-titulo-da-vaga.mp4` e `CT22-SEC07-xss-tela-final.png` (29/11); `05-seguranca/CT22-SEC07-xss-antes-da-correcao-16-11-2026.png` e `CT22-SEC07-xss-depois-da-correcao-16-11-2026.png` |
+| Evidência | `03-e2e/CT22-SEC07-xss-titulo-da-vaga.mp4` e `CT22-SEC07-xss-tela-final.png` (29/11); `05-seguranca/CT22-SEC07-xss-antes-da-correcao-reproducao-29-11.png` e `.mp4` (o ataque repetido em 29/11 na versão de antes da correção) |
 
 ### CT23
 
@@ -404,7 +404,7 @@ Execuções: a primeira em 16/11/2026 e a reexecução completa em 29/11/2026, s
 | Resultado esperado | Os dois jobs verdes; se um teste falha, o merge fica bloqueado |
 | Resultado obtido | Os dois jobs rodam em todo PR e em todo merge na main; no merge do PR #33 (29/11, 17:04) ficaram verdes. A regressão pegou um defeito de verdade: no PR #30 (TS08), o job "Backend" falhou porque a mudança na rota de saúde quebrou um teste antigo do HTTPS (DEF-12); depois da correção, o mesmo PR passou. Depois da correção do DEF-13, a suíte foi reexecutada (122/122 de unidade e 4/4 E2E), e o E2E de novo depois do DEF-18 (4/4) |
 | Status | Passou |
-| Evidência | `07-regressao/CT26-ci-main-pr33-jobs-verdes.png`, `DEF-12-ci-pr30-falhou-antes-da-correcao.png` (com `-detalhe-do-erro.png` e `-log-dos-testes-1.png` e `-2.png`), `DEF-12-ci-pr30-passou-depois-da-correcao.png`, `CT26-regressao-depois-do-DEF-13-unitarios.txt`, `-DEF-13-e2e.txt` e `-DEF-18-e2e.txt` (com `.png`); da 1ª execução, `CT26-ci-pr17-*-16-11-2026.jpg` |
+| Evidência | `07-regressao/CT26-ci-main-pr33-jobs-verdes.png`, `DEF-12-ci-pr30-falhou-antes-da-correcao.png` (com `-detalhe-do-erro.png` e `-log-dos-testes-1.png` e `-2.png`), `DEF-12-ci-pr30-passou-depois-da-correcao.png`, `CT26-regressao-depois-do-DEF-13-unitarios.txt`, `-DEF-13-e2e.txt` e `-DEF-18-e2e.txt` (com `.png`); da 1ª execução (PR #17, de 16/11), `CT26-ci-pr17-passos-verdes.png` e `CT26-ci-pr17-passos-do-job.png`, fotografados em 29/11 |
 
 ### CT27
 

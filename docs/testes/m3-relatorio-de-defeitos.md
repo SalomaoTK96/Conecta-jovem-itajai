@@ -39,11 +39,11 @@ DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no
 | Caso de teste | CT22 · OWASP A03 |
 | Como reproduzir | 1. Entrar como empresa validada. 2. Publicar uma vaga com o título `<img src=x onerror="document.body.dataset.xss=localStorage.getItem('conecta-jovem-token')">`. 3. Clicar em Encerrar. |
 | Esperado | O título aparece como texto. |
-| Obtido | O navegador montou a tag `<img>`, o `onerror` rodou e leu o token da sessão do `localStorage` (print `SEC-XSS-antes.png`). Com esse token, um atacante entraria na conta. |
+| Obtido | O navegador montou a tag `<img>`, o `onerror` rodou e leu o token da sessão do `localStorage`. Com esse token, um atacante entraria na conta. Em 29/11 o ataque foi repetido na versão de antes da correção, com o mesmo resultado (`CT22-SEC07-xss-antes-da-correcao-reproducao-29-11.png` e `.mp4`). |
 | Causa | A função `mostrarAviso` do `frontend/script.js` montava o aviso com `innerHTML`, juntando o título da vaga dentro do HTML. |
 | Correção | `mostrarAviso` passou a criar os elementos e escrever o texto com `textContent`, que nunca vira HTML. |
 | Commit | `3f8cd12`; regressão no E2E `5554ae4` |
-| Reteste | Mesmo título: aparece como texto, nenhuma tag criada, nenhum alerta (vídeo `CT22-SEC07-xss-titulo-da-vaga.mp4` e print `SEC-XSS-depois-aviso.png`). Passou. |
+| Reteste | Mesmo título: aparece como texto, nenhuma tag criada, nenhum alerta (vídeo `CT22-SEC07-xss-titulo-da-vaga.mp4` e print `CT22-SEC07-xss-tela-final.png`, de 29/11). Passou. |
 
 ### DEF-02 · Sem cabeçalhos de segurança e anunciando o Express
 
