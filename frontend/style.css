@@ -2537,6 +2537,12 @@ html {
   align-items: flex-start;
 }
 
+/* DEF-13: o detalhe da vaga tinha o mesmo problema. O quadro cresce quando a
+   vaga chega da API e, centralizado na vertical, empurrava a tela (CLS 0,33). */
+.auth-section:has(.painel-detalhe-vaga) {
+  align-items: flex-start;
+}
+
 /* TS07 (LGPD): área de excluir a conta, no fim do perfil. Fica separada por
    uma linha e fechada, para não competir com o botão de salvar. */
 .excluir-conta {
