@@ -114,13 +114,27 @@ function montarCadastroDeJovem(formulario) {
     };
 }
 
+// Monta o aviso com textContent, nunca innerHTML. O título e os itens podem
+// trazer texto digitado por um usuario (o título de uma vaga, por exemplo), e
+// com innerHTML um título como <img src=x onerror=...> virava código rodando
+// na página e conseguia ler o token da sessão (defeito DEF-01 da M3).
 function mostrarAviso(elemento, tipo, titulo, itens = []) {
-    const lista = itens.length
-        ? `<ul>${itens.map((i) => `<li>${i}</li>`).join("")}</ul>`
-        : "";
+    const forte = document.createElement("strong");
+    forte.textContent = titulo;
 
     elemento.className = `aviso aviso--${tipo}`;
-    elemento.innerHTML = `<strong>${titulo}</strong>${lista}`;
+    elemento.replaceChildren(forte);
+
+    if (itens.length) {
+        const lista = document.createElement("ul");
+        lista.append(...itens.map((texto) => {
+            const item = document.createElement("li");
+            item.textContent = texto;
+            return item;
+        }));
+        elemento.append(lista);
+    }
+
     elemento.hidden = false;
     elemento.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
@@ -223,6 +237,32 @@ function chamarComToken(caminho, opcoes = {}) {
 
 // Troca os botões "Entrar" e "Criar conta" pelo nome de quem entrou e um
 // botão de sair. Roda em todas as páginas que tiverem cabeçalho.
+// Sino do cabeçalho com o número de notificações não lidas (US13).
+function sinoDeNotificacoes() {
+    const sino = document.createElement("a");
+    sino.href = "notificacoes.html";
+    sino.className = "login-button sino";
+    sino.setAttribute("aria-label", "Notificações");
+    sino.textContent = "🔔";
+
+    const contador = document.createElement("span");
+    contador.className = "contador-notificacoes";
+    contador.hidden = true;
+    sino.append(contador);
+
+    chamarComToken("/notificacoes/nao-lidas")
+        .then((resposta) => (resposta.ok ? resposta.json() : null))
+        .then((dados) => {
+            if (!dados || !dados.total) return;
+            contador.textContent = dados.total > 99 ? "99+" : String(dados.total);
+            contador.hidden = false;
+            sino.setAttribute("aria-label", `Notificações: ${dados.total} não lida(s)`);
+        })
+        .catch(() => {});
+
+    return sino;
+}
+
 async function mostrarQuemEstaLogado() {
     const acoes = document.querySelector(".header-actions");
     if (!acoes || !pegarToken()) return;
@@ -263,7 +303,7 @@ async function mostrarQuemEstaLogado() {
         vagas.href = "minhas-vagas.html";
         vagas.className = "login-button";
         vagas.textContent = "Minhas vagas";
-        acoes.append(saudacao, vagas, validacao, sair);
+        acoes.append(saudacao, vagas, validacao, sinoDeNotificacoes(), sair);
         return;
     }
 
@@ -288,7 +328,11 @@ async function mostrarQuemEstaLogado() {
         meuCurriculo.href = "curriculo.html";
         meuCurriculo.className = "login-button";
         meuCurriculo.textContent = "Meu currículo";
-        acoes.append(saudacao, meuPerfil, meuCurriculo, sair);
+        const candidaturas = document.createElement("a");
+        candidaturas.href = "minhas-candidaturas.html";
+        candidaturas.className = "login-button";
+        candidaturas.textContent = "Minhas candidaturas";
+        acoes.append(saudacao, meuPerfil, meuCurriculo, candidaturas, sinoDeNotificacoes(), sair);
         return;
     }
 
@@ -298,6 +342,15 @@ async function mostrarQuemEstaLogado() {
 mostrarQuemEstaLogado();
 
 // --- tela de login ---
+
+// Depois do login, volta para a tela de onde o usuario veio (?voltar=vaga.html?id=3).
+// Só aceita uma tela deste site, como "vaga.html?id=3". Endereço de fora, como
+// "https://site-falso.com" ou "//site-falso.com", é ignorado e vai para o início:
+// assim ninguém usa o link de login para mandar o usuario para outro site.
+function destinoDepoisDoLogin() {
+    const voltar = new URLSearchParams(window.location.search).get("voltar") || "";
+    return /^[a-z-]+\.html(\?[\w=&%-]*)?$/.test(voltar) ? voltar : "index.html";
+}
 
 const formularioDeLogin = document.querySelector("#form-login");
 
@@ -328,7 +381,7 @@ if (formularioDeLogin) {
             if (resposta.ok && corpo.token) {
                 guardarToken(corpo.token);
                 mostrarAviso(aviso, "sucesso", "Tudo certo. Entrando...");
-                setTimeout(() => { window.location.href = "index.html"; }, 1200);
+                setTimeout(() => { window.location.href = destinoDepoisDoLogin(); }, 1200);
                 return;
             }
 
@@ -1213,7 +1266,13 @@ if (painelDeVagas) {
             botaoComConfirmacao("Remover", "Confirmar remoção", () => removerVaga(vaga))
         );
 
-        item.append(titulo, selo, resumo, prazo, acoes);
+        // US11: dali a empresa abre os candidatos desta vaga.
+        const candidatos = document.createElement("a");
+        candidatos.href = `candidatos.html?vaga=${vaga.id}`;
+        candidatos.className = "link-candidatos";
+        candidatos.textContent = `Ver candidatos (${vaga.candidaturas})`;
+
+        item.append(titulo, selo, resumo, prazo, candidatos, acoes);
         return item;
     }
 
@@ -1579,4 +1638,616 @@ if (painelDoCurriculo) {
     });
 
     carregar();
+}
+
+// =========================
+// MURAL DE VAGAS (US09)
+// =========================
+
+// Prazo em texto curto, no horário de Itajaí: "15/12/2026".
+function prazoParaLer(texto) {
+    return new Date(texto).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
+const painelDoMural = document.querySelector(".painel-mural");
+
+if (painelDoMural) {
+    const aviso = painelDoMural.querySelector("#aviso");
+    const filtros = painelDoMural.querySelector("#form-filtros");
+    const campoArea = filtros.querySelector("#filtro-area");
+    const lista = painelDoMural.querySelector("#lista-mural");
+    const resumo = painelDoMural.querySelector("#resumo-mural");
+    const semResultado = painelDoMural.querySelector("#sem-resultado");
+    const paginacao = painelDoMural.querySelector("#paginacao");
+    const anterior = paginacao.querySelector("#pagina-anterior");
+    const seguinte = paginacao.querySelector("#pagina-seguinte");
+    const paginaAtual = paginacao.querySelector("#pagina-atual");
+
+    // Os filtros moram no endereço (?area=&cidade=&q=&pagina=). Assim o botão
+    // voltar do navegador funciona e a busca pode ser compartilhada.
+    function filtrosDoEndereco() {
+        return new URLSearchParams(window.location.search);
+    }
+
+    function irPara(parametros) {
+        const limpos = new URLSearchParams();
+        parametros.forEach((valor, chave) => {
+            if (valor.trim()) limpos.set(chave, valor.trim());
+        });
+        const busca = limpos.toString();
+        history.pushState(null, "", busca ? `?${busca}` : "vagas.html");
+        carregarMural();
+    }
+
+    function preencherAreas(areas) {
+        if (campoArea.options.length > 1) return;
+        campoArea.append(...areas.map((area) => new Option(area, area)));
+    }
+
+    function cartaoDoMural(vaga) {
+        const item = document.createElement("li");
+        item.className = "cartao-vaga cartao-mural";
+
+        const titulo = document.createElement("h2");
+        const link = document.createElement("a");
+        link.href = `vaga.html?id=${vaga.id}`;
+        link.textContent = vaga.titulo;
+        titulo.append(link);
+
+        const empresa = document.createElement("p");
+        empresa.className = "empresa-vaga";
+        empresa.textContent = vaga.empresa;
+
+        const dados = document.createElement("p");
+        dados.textContent = `${NOMES_DOS_TIPOS[vaga.tipo] || vaga.tipo} · ${vaga.area} · ${vaga.cidade}`;
+
+        const prazo = document.createElement("p");
+        prazo.className = "dica";
+        prazo.textContent = `Candidaturas até ${prazoParaLer(vaga.expiraEm)}`;
+
+        item.append(titulo, empresa, dados, prazo);
+        return item;
+    }
+
+    function mostrarPaginacao(dados) {
+        paginacao.hidden = dados.totalDePaginas <= 1;
+        paginaAtual.textContent = `Página ${dados.pagina} de ${dados.totalDePaginas}`;
+        anterior.disabled = dados.pagina <= 1;
+        seguinte.disabled = dados.pagina >= dados.totalDePaginas;
+        anterior.dataset.pagina = dados.pagina - 1;
+        seguinte.dataset.pagina = dados.pagina + 1;
+    }
+
+    async function carregarMural() {
+        const parametros = filtrosDoEndereco();
+        aviso.hidden = true;
+
+        filtros.querySelector("#filtro-q").value = parametros.get("q") || "";
+        filtros.querySelector("#filtro-cidade").value = parametros.get("cidade") || "";
+
+        try {
+            const resposta = await fetch(`${ENDERECO_DA_API}/vagas?${parametros}`);
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                mostrarAviso(aviso, "erro", "Não foi possível carregar as vagas.");
+                return;
+            }
+
+            preencherAreas(dados.opcoes.areas);
+            campoArea.value = dados.filtros.area || "";
+
+            lista.replaceChildren(...dados.vagas.map(cartaoDoMural));
+            semResultado.hidden = dados.total > 0;
+            resumo.textContent = dados.total === 1 ? "1 vaga encontrada." : `${dados.total} vagas encontradas.`;
+            mostrarPaginacao(dados);
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    filtros.addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        // Busca nova sempre começa da página 1.
+        irPara(new URLSearchParams(new FormData(filtros)));
+    });
+
+    const limpar = () => {
+        filtros.reset();
+        irPara(new URLSearchParams());
+    };
+    painelDoMural.querySelector("#limpar-filtros").addEventListener("click", limpar);
+    painelDoMural.querySelector("#limpar-sem-resultado").addEventListener("click", limpar);
+
+    [anterior, seguinte].forEach((botao) =>
+        botao.addEventListener("click", () => {
+            const parametros = filtrosDoEndereco();
+            parametros.set("pagina", botao.dataset.pagina);
+            irPara(parametros);
+            painelDoMural.scrollIntoView({ behavior: "smooth" });
+        })
+    );
+
+    window.addEventListener("popstate", carregarMural);
+    carregarMural();
+}
+
+// --- detalhes da vaga ---
+
+const painelDaVaga = document.querySelector(".painel-detalhe-vaga");
+
+if (painelDaVaga) {
+    const aviso = painelDaVaga.querySelector("#aviso");
+    const artigo = painelDaVaga.querySelector("#detalhe-vaga");
+    const id = new URLSearchParams(window.location.search).get("id");
+
+    function escrever(seletor, texto) {
+        painelDaVaga.querySelector(seletor).textContent = texto;
+    }
+
+    async function carregarVaga() {
+        try {
+            const resposta = await fetch(`${ENDERECO_DA_API}/vagas/${encodeURIComponent(id || "")}`);
+            const corpo = await resposta.json().catch(() => ({}));
+
+            if (!resposta.ok) {
+                const mensagem = corpo.erros?.[0]?.mensagem || "Vaga não encontrada.";
+                mostrarAviso(aviso, "erro", mensagem);
+                return;
+            }
+
+            document.title = `${corpo.titulo} | Conecta Jovem`;
+            escrever("#vaga-titulo", corpo.titulo);
+            escrever("#vaga-empresa", corpo.empresa);
+            escrever("#vaga-tipo", NOMES_DOS_TIPOS[corpo.tipo] || corpo.tipo);
+            escrever("#vaga-area", corpo.area);
+            escrever("#vaga-cidade", corpo.cidade);
+            escrever("#vaga-prazo", prazoParaLer(corpo.expiraEm));
+            escrever("#vaga-descricao", corpo.descricao);
+
+            if (corpo.requisitos) {
+                escrever("#vaga-requisitos", corpo.requisitos);
+                painelDaVaga.querySelector("#bloco-requisitos").hidden = false;
+            }
+
+            artigo.hidden = false;
+            prepararCandidatura(corpo);
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    // --- candidatura (US10) ---
+
+    const botao = painelDaVaga.querySelector("#candidatar");
+    const entrar = painelDaVaga.querySelector("#entrar-para-candidatar");
+    const situacao = painelDaVaga.querySelector("#situacao-candidatura");
+
+    // Escreve a situação com textContent: o texto vem da API e nunca vira HTML.
+    function mostrarSituacao(texto, link = null) {
+        situacao.replaceChildren(texto);
+        if (link) {
+            const a = document.createElement("a");
+            a.href = link.href;
+            a.textContent = link.texto;
+            situacao.append(" ", a);
+        }
+        situacao.hidden = false;
+    }
+
+    const LINK_DO_PERFIL = { href: "perfil.html", texto: "Completar meu perfil" };
+    const LINK_DAS_CANDIDATURAS = { href: "minhas-candidaturas.html", texto: "Ver minhas candidaturas" };
+
+    async function prepararCandidatura(vaga) {
+        // Visitante: leva ao login e volta para esta mesma vaga depois.
+        if (!pegarToken()) {
+            entrar.href = `login.html?voltar=${encodeURIComponent(`vaga.html?id=${vaga.id}`)}`;
+            entrar.hidden = false;
+            return;
+        }
+
+        const sessao = await chamarComToken("/sessao/eu").catch(() => null);
+        if (!sessao || !sessao.ok) {
+            esquecerToken();
+            entrar.hidden = false;
+            return;
+        }
+
+        const usuario = await sessao.json();
+        if (usuario.perfil !== "JOVEM") {
+            mostrarSituacao("Só contas de jovem podem se candidatar às vagas.");
+            return;
+        }
+
+        const resposta = await chamarComToken(`/candidaturas/vaga/${vaga.id}`).catch(() => null);
+        const dados = resposta && resposta.ok ? await resposta.json() : null;
+
+        if (dados?.jaCandidatou) {
+            mostrarSituacao("Você já se candidatou a esta vaga.", LINK_DAS_CANDIDATURAS);
+            return;
+        }
+
+        // RN02: avisa antes do clique o que falta no perfil.
+        if (dados && !dados.perfilCompleto) {
+            mostrarSituacao(`Para se candidatar, complete seu perfil. Falta: ${dados.faltando.join(", ")}.`, LINK_DO_PERFIL);
+        }
+
+        botao.hidden = false;
+    }
+
+    botao.addEventListener("click", async () => {
+        botao.disabled = true;
+        botao.textContent = "Enviando...";
+
+        try {
+            const resposta = await chamarComToken("/candidaturas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ vagaId: Number(id) }),
+            });
+            const corpo = await resposta.json().catch(() => ({}));
+
+            if (resposta.ok) {
+                botao.hidden = true;
+                mostrarSituacao("Candidatura enviada! Status: Em análise.", LINK_DAS_CANDIDATURAS);
+                return;
+            }
+
+            if (resposta.status === 401) {
+                esquecerToken();
+                window.location.href = `login.html?voltar=${encodeURIComponent(`vaga.html?id=${id}`)}`;
+                return;
+            }
+
+            const mensagem = corpo.erros?.[0]?.mensagem || "Não foi possível enviar a candidatura.";
+            mostrarSituacao(mensagem, corpo.irPara === "perfil.html" ? LINK_DO_PERFIL : null);
+
+            // Vaga encerrada ou candidatura repetida: o botão não serve mais.
+            if (resposta.status === 409 || resposta.status === 404) botao.hidden = true;
+        } catch (erro) {
+            mostrarSituacao("Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Candidatar-se";
+        }
+    });
+
+    carregarVaga();
+}
+
+// =========================
+// CANDIDATOS DA VAGA (US11)
+// =========================
+
+const NOMES_DOS_STATUS = {
+    EM_ANALISE: "Em análise",
+    EM_SELECAO: "Em seleção",
+    APROVADA: "Aprovada",
+    RECUSADA: "Recusada",
+};
+
+// Mês e ano de uma data da API: "03/2025".
+function mesEAno(texto) {
+    if (!texto) return "atual";
+    const data = new Date(texto);
+    return `${String(data.getUTCMonth() + 1).padStart(2, "0")}/${data.getUTCFullYear()}`;
+}
+
+// Cria um elemento com texto. textContent: nada vindo da API vira HTML.
+function elemento(tag, texto, classe) {
+    const el = document.createElement(tag);
+    if (texto !== undefined && texto !== null) el.textContent = texto;
+    if (classe) el.className = classe;
+    return el;
+}
+
+const painelDeCandidatos = document.querySelector(".painel-candidatos");
+
+if (painelDeCandidatos) {
+    const aviso = painelDeCandidatos.querySelector("#aviso");
+    const lista = painelDeCandidatos.querySelector("#lista-candidatos");
+    const resumo = painelDeCandidatos.querySelector("#resumo-candidatos");
+    const filtro = painelDeCandidatos.querySelector("#filtro-status");
+    const vagaId = new URLSearchParams(window.location.search).get("vaga");
+
+    if (!pegarToken()) {
+        window.location.href = `login.html?voltar=${encodeURIComponent(`candidatos.html?vaga=${vagaId}`)}`;
+    }
+
+    filtro.append(...Object.entries(NOMES_DOS_STATUS).map(([valor, nome]) => new Option(nome, valor)));
+
+    function curriculoDoCandidato(c) {
+        const bloco = document.createElement("details");
+        bloco.className = "curriculo-candidato";
+        bloco.append(elemento("summary", "Ver currículo"));
+
+        const contato = elemento("p", `E-mail: ${c.jovem.email || "-"} · Telefone: ${c.jovem.telefone || "-"}`);
+        bloco.append(contato);
+
+        if (c.jovem.habilidades) bloco.append(elemento("p", `Habilidades: ${c.jovem.habilidades}`));
+        if (c.curriculo.objetivo) bloco.append(elemento("p", `Objetivo: ${c.curriculo.objetivo}`));
+
+        bloco.append(elemento("h4", "Escolaridade"));
+        const escolas = elemento("ul");
+        c.curriculo.escolaridades.forEach((e) => {
+            const fim = e.anoFim ? e.anoFim : "cursando";
+            escolas.append(elemento("li", `${e.nivel} · ${e.curso} · ${e.instituicao} (${e.anoInicio} a ${fim})`));
+        });
+        bloco.append(escolas);
+
+        bloco.append(elemento("h4", "Experiência"));
+        if (!c.curriculo.experiencias.length) {
+            bloco.append(elemento("p", "Sem experiência registrada."));
+        } else {
+            const experiencias = elemento("ul");
+            c.curriculo.experiencias.forEach((e) => {
+                const texto = `${e.cargo} · ${e.empresa} (${mesEAno(e.inicio)} a ${mesEAno(e.fim)})`;
+                experiencias.append(elemento("li", e.descricao ? `${texto}: ${e.descricao}` : texto));
+            });
+            bloco.append(experiencias);
+        }
+
+        return bloco;
+    }
+
+    function cartaoDoCandidato(c) {
+        const item = elemento("li", null, "cartao-vaga cartao-candidato");
+        item.append(elemento("h2", c.jovem.nome));
+
+        const selo = elemento("span", NOMES_DOS_STATUS[c.status], `selo-status selo-status--${c.status.toLowerCase()}`);
+        const data = elemento("p", `Candidatura em ${formatarData(c.criadaEm)}`, "dica");
+
+        // Troca de status direto na lista (critério da US11).
+        const formulario = document.createElement("form");
+        formulario.className = "mudar-status";
+        const idDoCampo = `status-${c.id}`;
+        const rotulo = elemento("label", "Mudar status para");
+        rotulo.htmlFor = idDoCampo;
+        const campo = document.createElement("select");
+        campo.id = idDoCampo;
+        campo.append(
+            ...Object.entries(NOMES_DOS_STATUS)
+                .filter(([valor]) => valor !== c.status)
+                .map(([valor, nome]) => new Option(nome, valor))
+        );
+        const salvar = elemento("button", "Salvar status", "register-button");
+        salvar.type = "submit";
+        formulario.append(rotulo, campo, salvar);
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            salvar.disabled = true;
+            await mudarStatus(c, campo.value);
+            salvar.disabled = false;
+        });
+
+        item.append(selo, data, curriculoDoCandidato(c), formulario);
+        return item;
+    }
+
+    async function mudarStatus(c, novo) {
+        aviso.hidden = true;
+        try {
+            const resposta = await chamarComToken(`/empresas/candidaturas/${c.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: novo }),
+            });
+            const corpo = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) {
+                aviso.className = "aviso aviso--erro";
+                aviso.replaceChildren(elemento("strong", corpo.erros?.[0]?.mensagem || "Não foi possível mudar o status."));
+                aviso.hidden = false;
+                return;
+            }
+            aviso.className = "aviso aviso--sucesso";
+            aviso.replaceChildren(
+                elemento("strong", `${c.jovem.nome}: status mudou para ${NOMES_DOS_STATUS[novo]}. O jovem foi notificado.`)
+            );
+            aviso.hidden = false;
+            carregarCandidatos();
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    async function carregarCandidatos() {
+        const status = filtro.value;
+        const busca = new URLSearchParams({ vagaId: vagaId || "" });
+        if (status) busca.set("status", status);
+
+        try {
+            const resposta = await chamarComToken(`/empresas/candidaturas?${busca}`);
+            const corpo = await resposta.json().catch(() => ({}));
+
+            if (resposta.status === 401) {
+                esquecerToken();
+                window.location.href = "login.html";
+                return;
+            }
+            if (!resposta.ok) {
+                const mensagem = resposta.status === 403
+                    ? "Esta tela é só para contas de empresa."
+                    : corpo.erros?.[0]?.mensagem || "Não foi possível carregar os candidatos.";
+                mostrarAviso(aviso, "erro", mensagem);
+                return;
+            }
+
+            painelDeCandidatos.querySelector("#vaga-dos-candidatos").textContent = `Vaga: ${corpo.vaga.titulo}`;
+            lista.replaceChildren(...corpo.candidaturas.map(cartaoDoCandidato));
+
+            const total = corpo.candidaturas.length;
+            const nomeDoFiltro = status ? ` com status "${NOMES_DOS_STATUS[status]}"` : "";
+            resumo.textContent = total
+                ? `${total} candidato(s)${nomeDoFiltro}.`
+                : `Nenhum candidato${nomeDoFiltro} nesta vaga.`;
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    filtro.addEventListener("change", carregarCandidatos);
+    carregarCandidatos();
+}
+
+// =========================
+// MINHAS CANDIDATURAS (US12)
+// =========================
+
+const painelDeMinhasCandidaturas = document.querySelector(".painel-minhas-candidaturas");
+
+if (painelDeMinhasCandidaturas) {
+    const aviso = painelDeMinhasCandidaturas.querySelector("#aviso");
+    const lista = painelDeMinhasCandidaturas.querySelector("#lista-minhas-candidaturas");
+    const semCandidaturas = painelDeMinhasCandidaturas.querySelector("#sem-candidaturas");
+
+    if (!pegarToken()) {
+        window.location.href = "login.html?voltar=minhas-candidaturas.html";
+    }
+
+    // Linha do tempo do histórico (RN08), carregada só quando o jovem abre.
+    async function mostrarHistorico(c, destino) {
+        if (destino.dataset.carregado) return;
+        destino.replaceChildren(elemento("p", "Carregando...", "dica"));
+
+        const resposta = await chamarComToken(`/candidaturas/${c.id}`).catch(() => null);
+        if (!resposta || !resposta.ok) {
+            destino.replaceChildren(elemento("p", "Não foi possível carregar o histórico."));
+            return;
+        }
+
+        const dados = await resposta.json();
+        const linha = elemento("ol", null, "linha-do-tempo");
+        dados.historico.forEach((passo) => {
+            const texto = passo.de ? `${passo.de} → ${passo.para}` : `Candidatura enviada: ${passo.para}`;
+            const item = elemento("li");
+            item.append(elemento("strong", texto), elemento("span", ` · ${formatarDataEHora(passo.em)}`, "dica"));
+            linha.append(item);
+        });
+        destino.replaceChildren(linha);
+        destino.dataset.carregado = "sim";
+    }
+
+    function cartaoDaCandidatura(c) {
+        const item = elemento("li", null, "cartao-vaga cartao-candidato");
+        item.id = `candidatura-${c.id}`;
+
+        const titulo = elemento("h2");
+        const link = elemento("a", c.vaga.titulo);
+        link.href = `vaga.html?id=${c.vaga.id}`;
+        titulo.append(link);
+
+        const selo = elemento("span", c.nomeDoStatus, `selo-status selo-status--${c.status.toLowerCase()}`);
+        const empresa = elemento("p", `${c.vaga.empresa} · ${c.vaga.cidade}`, "empresa-vaga");
+        const atualizada = elemento("p", `Última atualização: ${formatarDataEHora(c.atualizadaEm)}`, "dica");
+
+        const detalhes = document.createElement("details");
+        detalhes.className = "curriculo-candidato";
+        detalhes.append(elemento("summary", "Ver histórico"));
+        const historico = elemento("div");
+        detalhes.append(historico);
+        detalhes.addEventListener("toggle", () => {
+            if (detalhes.open) mostrarHistorico(c, historico);
+        });
+
+        item.append(titulo, selo, empresa, atualizada, detalhes);
+        return item;
+    }
+
+    async function carregarMinhasCandidaturas() {
+        try {
+            const resposta = await chamarComToken("/candidaturas");
+            const corpo = await resposta.json().catch(() => ({}));
+
+            if (resposta.status === 401) {
+                esquecerToken();
+                window.location.href = "login.html?voltar=minhas-candidaturas.html";
+                return;
+            }
+            if (!resposta.ok) {
+                const mensagem = resposta.status === 403
+                    ? "Esta tela é só para contas de jovem."
+                    : corpo.erros?.[0]?.mensagem || "Não foi possível carregar suas candidaturas.";
+                mostrarAviso(aviso, "erro", mensagem);
+                return;
+            }
+
+            lista.replaceChildren(...corpo.candidaturas.map(cartaoDaCandidatura));
+            semCandidaturas.hidden = corpo.candidaturas.length > 0;
+
+            // Veio de uma notificação (#candidatura-3): abre o histórico dela.
+            const alvo = window.location.hash && lista.querySelector(window.location.hash);
+            if (alvo) {
+                alvo.querySelector("details").open = true;
+                alvo.scrollIntoView({ block: "start" });
+            }
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    carregarMinhasCandidaturas();
+}
+
+// =========================
+// NOTIFICAÇÕES (US13)
+// =========================
+
+const painelDeNotificacoes = document.querySelector(".painel-notificacoes");
+
+if (painelDeNotificacoes) {
+    const aviso = painelDeNotificacoes.querySelector("#aviso");
+    const lista = painelDeNotificacoes.querySelector("#lista-notificacoes");
+    const semNotificacoes = painelDeNotificacoes.querySelector("#sem-notificacoes");
+
+    if (!pegarToken()) {
+        window.location.href = "login.html?voltar=notificacoes.html";
+    }
+
+    // Abrir marca como lida e depois leva para a candidatura (ou validação).
+    async function abrirNotificacao(n, item) {
+        if (!n.lida) {
+            await chamarComToken(`/notificacoes/${n.id}/lida`, { method: "POST" }).catch(() => null);
+            n.lida = true;
+            item.classList.remove("notificacao--nova");
+        }
+        if (n.link) window.location.href = n.link;
+    }
+
+    function itemDaNotificacao(n) {
+        const item = elemento("li", null, `cartao-vaga notificacao${n.lida ? "" : " notificacao--nova"}`);
+
+        const botao = elemento("button", null, "abrir-notificacao");
+        botao.type = "button";
+        if (!n.lida) botao.append(elemento("span", "Nova", "selo-nova"));
+        botao.append(elemento("span", n.mensagem, "texto-notificacao"));
+
+        const detalhes = [n.vaga, formatarDataEHora(n.criadaEm)].filter(Boolean).join(" · ");
+        botao.append(elemento("span", detalhes, "dica"));
+
+        botao.addEventListener("click", () => abrirNotificacao(n, item));
+        item.append(botao);
+        return item;
+    }
+
+    async function carregarNotificacoes() {
+        try {
+            const resposta = await chamarComToken("/notificacoes");
+            if (resposta.status === 401) {
+                esquecerToken();
+                window.location.href = "login.html?voltar=notificacoes.html";
+                return;
+            }
+            const corpo = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) {
+                mostrarAviso(aviso, "erro", "Não foi possível carregar as notificações.");
+                return;
+            }
+            lista.replaceChildren(...corpo.notificacoes.map(itemDaNotificacao));
+            semNotificacoes.hidden = corpo.notificacoes.length > 0;
+        } catch (erro) {
+            mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
+        }
+    }
+
+    carregarNotificacoes();
 }
