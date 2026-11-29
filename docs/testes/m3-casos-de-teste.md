@@ -402,9 +402,9 @@ Execuções: a primeira em 16/11/2026 e a reexecução completa em 29/11/2026, s
 | Passos | GitHub Actions roda os testes de unidade com cobertura e os de integração com PostgreSQL |
 | Dados | .github/workflows/ci.yml |
 | Resultado esperado | Os dois jobs verdes; se um teste falha, o merge fica bloqueado |
-| Resultado obtido | Os dois jobs rodam em todo PR e em todo merge na main; no merge do PR #33 (29/11, 17:04) ficaram verdes. A regressão pegou um defeito de verdade: no PR #30 (TS08), o job "Backend" falhou porque a mudança na rota de saúde quebrou um teste antigo do HTTPS (DEF-12); depois da correção, o mesmo PR passou. Depois da correção do DEF-13, a suíte foi reexecutada: 122/122 de unidade e 4/4 E2E |
+| Resultado obtido | Os dois jobs rodam em todo PR e em todo merge na main; no merge do PR #33 (29/11, 17:04) ficaram verdes. A regressão pegou um defeito de verdade: no PR #30 (TS08), o job "Backend" falhou porque a mudança na rota de saúde quebrou um teste antigo do HTTPS (DEF-12); depois da correção, o mesmo PR passou. Depois da correção do DEF-13, a suíte foi reexecutada (122/122 de unidade e 4/4 E2E), e o E2E de novo depois do DEF-18 (4/4) |
 | Status | Passou |
-| Evidência | `07-regressao/CT26-ci-main-pr33-jobs-verdes.png`, `DEF-12-ci-pr30-falhou-antes-da-correcao.png` (com `-detalhe-do-erro.png` e `-log-dos-testes-1.png` e `-2.png`), `DEF-12-ci-pr30-passou-depois-da-correcao.png`, `CT26-regressao-depois-do-DEF-13-unitarios.txt` e `-e2e.txt` (com `.png`); da 1ª execução, `CT26-ci-pr17-*-16-11-2026.jpg` |
+| Evidência | `07-regressao/CT26-ci-main-pr33-jobs-verdes.png`, `DEF-12-ci-pr30-falhou-antes-da-correcao.png` (com `-detalhe-do-erro.png` e `-log-dos-testes-1.png` e `-2.png`), `DEF-12-ci-pr30-passou-depois-da-correcao.png`, `CT26-regressao-depois-do-DEF-13-unitarios.txt`, `-DEF-13-e2e.txt` e `-DEF-18-e2e.txt` (com `.png`); da 1ª execução, `CT26-ci-pr17-*-16-11-2026.jpg` |
 
 ### CT27
 
