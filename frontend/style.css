@@ -1074,6 +1074,31 @@ select:focus-visible {
     }
 }
 
+/* Logado, o cabeçalho tem bem mais botões (perfil, candidaturas, sino, sair).
+   Entre 761 e 1100 px eles não cabiam na mesma linha do menu e vazavam para
+   fora da tela no tablet. Aqui o menu desce para uma linha própria e os
+   botões quebram linha se ainda faltar espaço. */
+@media (max-width: 1100px) {
+    .header-container {
+        flex-wrap: wrap;
+        min-height: auto;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        row-gap: 10px;
+    }
+
+    .nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-left: auto;
+    }
+}
+
 @media (max-width: 760px) {
     .header {
         position: relative;
