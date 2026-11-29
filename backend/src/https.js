@@ -14,7 +14,9 @@ function forcarHttps(req, res, next) {
   // TS08: o verificador de saúde da hospedagem chama a API por dentro, em
   // HTTP. Se levasse redirecionamento, a hospedagem acharia que o serviço
   // caiu. A rota de saúde não tem dado nenhum, então pode responder em HTTP.
-  if (req.path.startsWith("/saude")) {
+  // Alguns pedidos (e os testes) não trazem req.path; aí vale o originalUrl.
+  const caminho = req.path || req.originalUrl || "";
+  if (caminho.startsWith("/saude")) {
     return next();
   }
 
