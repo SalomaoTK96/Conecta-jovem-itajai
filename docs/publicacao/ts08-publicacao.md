@@ -43,7 +43,7 @@ Nenhum segredo fica no repositório. Todas ficam no painel do Render (**Environm
 | `JWT_SECRET` | Gerada pelo Render (256 bits aleatórios) |
 | `FORCAR_HTTPS` | `true`: HTTP é redirecionado para HTTPS e o cabeçalho HSTS vai em toda resposta |
 | `ADMIN_EMAIL`, `ADMIN_SENHA` | Digitadas na criação do Blueprint |
-| `NODE_VERSION` | `22`, a mesma do CI |
+| `NODE_VERSION` | `24`, a mesma do CI |
 | `PORT` | O Render preenche sozinho; o `server.js` já lê |
 
 ## Monitoramento
