@@ -21,7 +21,7 @@ O ciclo de testes da M3 seguiu o plano de testes (`m3-plano-de-testes.md`) e cob
 
 **Casos de teste:** 29 no total (`m3-casos-de-teste.md`). 27 passaram, 1 falhou (CT23, por causa do DEF-15) e 1 não foi executado (CT25, usabilidade com pessoas).
 
-**Defeitos:** 17 no total (`m3-relatorio-de-defeitos.md`). 15 corrigidos e retestados, 2 abertos (DEF-14 e DEF-15).
+**Defeitos:** 18 no total (`m3-relatorio-de-defeitos.md`). 16 corrigidos e retestados, 2 abertos (DEF-14 e DEF-15).
 
 ## 2. Principais achados
 
@@ -30,7 +30,7 @@ O ciclo de testes da M3 seguiu o plano de testes (`m3-plano-de-testes.md`) e cob
 | Gravidade | Quantidade | Defeitos |
 |---|---|---|
 | Muito sério | 1 | DEF-01: XSS armazenado no título da vaga, que permitia roubar o token da sessão |
-| Grande | 9 | DEF-02 (cabeçalhos), DEF-03 (força bruta no login), DEF-06 e DEF-07 (bibliotecas vulneráveis), DEF-08 (CORS aberto), DEF-10 e DEF-13 (telas pulando quando os dados chegam), DEF-14 (telas com login pulando, **aberto**), DEF-17 (cabeçalho saindo da tela no tablet) |
+| Grande | 10 | DEF-02 (cabeçalhos), DEF-03 (força bruta no login), DEF-06 e DEF-07 (bibliotecas vulneráveis), DEF-08 (CORS aberto), DEF-10 e DEF-13 (telas pulando quando os dados chegam), DEF-14 (telas com login pulando, **aberto**), DEF-17 (cabeçalho saindo da tela no tablet), DEF-18 (texto do botão de candidatura invisível) |
 | Pequeno | 7 | DEF-04 (curingas na busca), DEF-05 (id com texto), DEF-09 (formulário sem POST), DEF-11 (ícone faltando), DEF-12 (rota de saúde quebrando um teste antigo), DEF-15 (biblioteca do Prisma com falha conhecida, **aberto**), DEF-16 (selo ilegível no tema escuro) |
 
 DEF-01 a DEF-09 e DEF-12 têm teste automatizado de regressão. Os de layout são conferidos medindo de novo, com o Lighthouse ou com a medição de larguras e de CLS descrita em cada defeito.
@@ -78,7 +78,7 @@ O roteiro, a ficha de observação e o questionário SUS estão prontos em `m3-u
 
 **O teste não foi executado.** A equipe não conseguiu reunir 3 usuarios de fora do projeto dentro do prazo da M3, e não registramos resultados que não aconteceram.
 
-**O que foi feito no lugar, e o que isso cobre:** o Lighthouse (CT27) avaliou as 6 telas públicas. Acessibilidade e boas práticas ficaram em 100 em todas, e três problemas de experiência foram achados e corrigidos (DEF-10, DEF-11 e DEF-13). Também foram corrigidos o contraste do selo no tema escuro (DEF-16) e o cabeçalho saindo da tela no tablet (DEF-17). Isso cobre a parte técnica (contraste, rótulos, foco, layout), mas não responde o que só uma pessoa usando responde: se ela entende o fluxo e se consegue terminar as tarefas sozinha.
+**O que foi feito no lugar, e o que isso cobre:** o Lighthouse (CT27) avaliou as 6 telas públicas. Acessibilidade e boas práticas ficaram em 100 em todas, e três problemas de experiência foram achados e corrigidos (DEF-10, DEF-11 e DEF-13). Também foram corrigidos o contraste do selo no tema escuro (DEF-16), o cabeçalho saindo da tela no tablet (DEF-17) e o texto invisível do botão "Entrar para se candidatar" (DEF-18). Isso cobre a parte técnica (contraste, rótulos, foco, layout), mas não responde o que só uma pessoa usando responde: se ela entende o fluxo e se consegue terminar as tarefas sozinha.
 
 **Próximo passo:** aplicar o roteiro com 3 usuarios assim que possível. O mesmo roteiro serve para a TS06 (5 jovens), da Sprint 4.
 

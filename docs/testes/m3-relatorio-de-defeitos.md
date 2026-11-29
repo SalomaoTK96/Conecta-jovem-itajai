@@ -2,7 +2,7 @@
 
 Defeitos encontrados pelos testes da M3, com a gravidade na classificação vista em aula: **pequeno** (incomoda, mas não compromete o uso nem os dados), **grande** (compromete uma função ou a segurança, mas tem contorno ou depende de condição específica) e **muito sério** (expõe dados ou contas, ou impede o uso).
 
-DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). DEF-10 e DEF-11 foram corrigidos em 21/11/2026. DEF-12 a DEF-17 apareceram em 29/11/2026: um pela verificação do GitHub, dois olhando o sistema rodando, dois na reexecução completa dos testes e um numa medição extra de layout. Quatro foram corrigidos e retestados no mesmo dia; dois ficaram abertos, com a causa e a correção proposta. As correções de DEF-01 a DEF-09 e do DEF-12 têm teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão). Os de layout (DEF-10, DEF-11, DEF-13, DEF-16 e DEF-17) são conferidos medindo de novo, com o Lighthouse ou com o script de medição descrito em cada um.
+DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). DEF-10 e DEF-11 foram corrigidos em 21/11/2026. DEF-12 a DEF-18 apareceram em 29/11/2026: um pela verificação do GitHub, três olhando o sistema rodando, dois na reexecução completa dos testes e um numa medição extra de layout. Cinco foram corrigidos e retestados no mesmo dia; dois ficaram abertos, com a causa e a correção proposta. As correções de DEF-01 a DEF-09 e do DEF-12 têm teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão). Os de layout (DEF-10, DEF-11, DEF-13, DEF-16, DEF-17 e DEF-18) são conferidos medindo de novo, com o Lighthouse ou com o script de medição descrito em cada um.
 
 ## Resumo
 
@@ -25,8 +25,9 @@ DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no
 | DEF-15 | Biblioteca `effect` (usada pelo Prisma) com falha conhecida | Pequeno | `npm audit` | CT23 | **Aberto** |
 | DEF-16 | Selo da página inicial ilegível no tema escuro (contraste 1,1:1) | Pequeno | Olhando o sistema rodando | — (TS04) | Corrigido e retestado |
 | DEF-17 | Botões do cabeçalho logado saem da tela no tablet | Grande | Olhando o sistema rodando + medição em 10 larguras | — (TS04) | Corrigido e retestado |
+| DEF-18 | Texto do botão "Entrar para se candidatar" invisível (azul sobre azul) | Grande | Olhando o sistema rodando | — (US10, TS04) | Corrigido e retestado |
 
-**Total:** 17 defeitos (1 muito sério, 9 grandes, 7 pequenos). 15 corrigidos e retestados; 2 abertos (DEF-14 e DEF-15), com causa e correção proposta.
+**Total:** 18 defeitos (1 muito sério, 10 grandes, 7 pequenos). 16 corrigidos e retestados; 2 abertos (DEF-14 e DEF-15), com causa e correção proposta.
 
 ## Detalhes
 
@@ -267,6 +268,20 @@ DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no
 | Correção | Entre 761 e 1100 px, o menu desce para uma linha própria e os botões quebram linha se ainda faltar espaço. |
 | Commit | `e362ea5` (PR #31) |
 | Reteste | 15 telas em 10 larguras (320 a 1440 px), logado como jovem, empresa e admin: nenhum elemento passa da borda. Passou. |
+
+### DEF-18 · Texto do botão "Entrar para se candidatar" invisível
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | US10 · TS04 |
+| Como reproduzir | Sem login, abrir o detalhe de qualquer vaga e olhar o botão no fim da página. |
+| Esperado | O botão mostra "Entrar para se candidatar". |
+| Obtido | Um retângulo azul sem texto, nos dois temas. Quem chega pelo mural não sabe o que o botão faz. O mesmo acontecia com "Ver vagas abertas" em "Minhas candidaturas" vazia. |
+| Causa | O botão é um link (`<a>`). A regra `.auth-form a`, que pinta os links do formulário com a cor primária, é mais específica que `.register-button` e ganhava: texto azul sobre fundo azul. |
+| Correção | `.auth-form a.register-button` volta a usar a cor de contraste do botão. |
+| Commit | `1505cee` |
+| Reteste | Cor calculada pelo navegador nos dois temas: texto escuro sobre azul-claro (cerca de 7,6:1) e branco sobre azul (5,2:1). Prints conferidos. Passou. |
 
 ## Limitações que ficaram (não são defeitos desta entrega)
 
