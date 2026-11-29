@@ -319,6 +319,14 @@ select:focus-visible {
     color: var(--primary);
 }
 
+/* No tema escuro o branco translúcido virava um cinza médio e o azul claro
+   do texto quase sumia (contraste de 1,1:1). Aqui o fundo é o próprio
+   azul bem fraco por cima do fundo escuro, e o texto passa de 6:1. */
+[data-theme="dark"] .hero-badge {
+    background: rgb(96 165 250 / 12%);
+    border-color: rgb(96 165 250 / 30%);
+}
+
 .hero h1 {
     max-width: 650px;
     margin-bottom: 20px;
@@ -1063,6 +1071,31 @@ select:focus-visible {
     .about-container {
         grid-template-columns: 1fr;
         gap: 45px;
+    }
+}
+
+/* Logado, o cabeçalho tem bem mais botões (perfil, candidaturas, sino, sair).
+   Entre 761 e 1100 px eles não cabiam na mesma linha do menu e vazavam para
+   fora da tela no tablet. Aqui o menu desce para uma linha própria e os
+   botões quebram linha se ainda faltar espaço. */
+@media (max-width: 1100px) {
+    .header-container {
+        flex-wrap: wrap;
+        min-height: auto;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        row-gap: 10px;
+    }
+
+    .nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-left: auto;
     }
 }
 
