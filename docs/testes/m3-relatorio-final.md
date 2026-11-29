@@ -94,7 +94,7 @@ O roteiro, a ficha de observação e o questionário SUS estão prontos em `m3-u
 
 ## 6. Onde estão as evidências
 
-Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de teste. Cada arquivo começa pelo ID do caso de teste ou do defeito. Os prints e logs trazem a data e a hora visíveis; os relatórios do ZAP, do `npm audit` e do Lighthouse de 16/11 (com `16-11` no nome) trazem a data dentro do próprio relatório.
+Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de teste. Cada arquivo começa pelo ID do caso de teste ou do defeito. Os prints e logs trazem a data e a hora visíveis; os relatórios do ZAP e do Lighthouse de 16/11 (com `16-11` no nome) trazem a data dentro do próprio relatório. Os dois JSON do `npm audit` de 16/11 não têm data dentro: a data deles é a do commit em que entraram no repositório (`docs/testes/seguranca/`), e o `npm audit` de 29/11 tem log com data e hora.
 
 | Pasta | Conteúdo |
 |---|---|
