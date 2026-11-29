@@ -73,6 +73,30 @@
             </button>
 
             <p id="aviso" class="aviso" role="alert" hidden></p>
+
+            <!-- TS07 (LGPD): o jovem pode pedir para apagar a conta e os dados.
+                 Fica fechado por padrão para ninguém clicar sem querer, e pede
+                 a senha de novo antes de mandar o pedido. Não é um <form>
+                 porque não dá para pôr um formulário dentro do outro. -->
+            <details class="excluir-conta" id="excluir-conta">
+                <summary>Excluir minha conta</summary>
+
+                <p class="dica">
+                    Seu perfil, currículo, notificações, nome e e-mail são apagados em até
+                    15 dias (em geral, na hora). As empresas onde você se candidatou
+                    continuam vendo que houve uma candidatura, mas sem nenhum dado seu.
+                    Depois disso não dá para entrar nem desfazer.
+                </p>
+
+                <label for="senha-exclusao">Digite sua senha para confirmar</label>
+                <input type="password" id="senha-exclusao" autocomplete="current-password">
+
+                <button type="button" class="botao-perigo" id="botao-excluir-conta">
+                    Excluir minha conta
+                </button>
+
+                <p id="aviso-exclusao" class="aviso" role="alert" hidden></p>
+            </details>
         </form>
     </main>
 

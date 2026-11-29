@@ -2503,3 +2503,52 @@ html {
 .auth-section:has(.painel-mural, .painel-candidatos, .painel-minhas-candidaturas, .painel-notificacoes, .painel-vagas) {
   align-items: flex-start;
 }
+
+/* TS07 (LGPD): área de excluir a conta, no fim do perfil. Fica separada por
+   uma linha e fechada, para não competir com o botão de salvar. */
+.excluir-conta {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.excluir-conta summary {
+  cursor: pointer;
+  color: #b42318;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .excluir-conta summary {
+  color: #fda29b;
+}
+
+.excluir-conta[open] summary {
+  margin-bottom: 12px;
+}
+
+.botao-perigo {
+  margin-top: 12px;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #b42318;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-perigo:hover:not(:disabled) {
+  background: #912018;
+}
+
+.botao-perigo:focus-visible {
+  outline: 3px solid #fda29b;
+  outline-offset: 2px;
+}
+
+.botao-perigo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
