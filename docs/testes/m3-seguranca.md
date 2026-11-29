@@ -60,8 +60,18 @@ O que sobrou na 2ª varredura, com justificativa:
 - **Absence of Anti-CSRF Tokens (média): falso positivo neste sistema.** O ZAP procura um token CSRF nos formulários. Só que a sessão não usa cookie: a tela manda o token no cabeçalho `Authorization`, por JavaScript, e o navegador nunca envia esse cabeçalho sozinho para outro site. Sem cookie de sessão, o ataque de CSRF não tem o que aproveitar.
 - **Suspicious Comments (informativo):** comentário `// O admin vai direto para a fila de validação` no `script.js`. Não revela nada que a própria tela não mostre, então foi mantido.
 
+## 3.1 Reexecução em 29/11/2026
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados de segurança e LGPD (`seguranca.test.js` e `lgpd.test.js`) | 28/28 passaram. Inclui os testes da TS07 (empresa sem candidatura não vê dados do jovem; rotas públicas sem telefone, endereço ou e-mail; conta excluída não entra, nem com token antigo) |
+| E2E do XSS (SEC07) | Passou: o título com HTML aparece como texto |
+| `npm audit` | **3 falhas altas novas**, todas a mesma: ReDoS na biblioteca `effect` (GHSA-7589-6fvf-x4pw), publicada depois de 16/11. Ela chega pela linha de comando do Prisma (`@prisma/config`) e não fica no caminho das requisições. Registrada como **DEF-15 (aberto)**, com a correção proposta no relatório de defeitos |
+
+Evidências com data e hora: `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `CT23-npm-audit.txt` (com `.png`).
+
 ## 4. Limitações conhecidas (não corrigidas nesta entrega)
 
-- O token JWT continua válido até vencer (8 h) mesmo depois de "Sair", porque o servidor não guarda sessões. O risco fica menor com o XSS fechado e a CSP ligada.
+- O token JWT continua válido até vencer (8 h) mesmo depois de "Sair", porque o servidor não guarda sessões. A exceção é a conta excluída (TS07): o token dela é recusado na hora. O risco fica menor com o XSS fechado e a CSP ligada.
 - A trava de força bruta fica na memória do servidor: reiniciar zera a contagem, e várias instâncias não compartilham o bloqueio.
 - O token fica no `localStorage`. A CSP impede script de outro endereço, e todo texto vindo de usuario é mostrado com `textContent`.

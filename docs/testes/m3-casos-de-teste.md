@@ -2,7 +2,7 @@
 
 Cada caso aponta o requisito que verifica e foi escrito com o resultado esperado antes da execução. A evidência fica no Drive da disciplina, numa pasta por tipo de teste, com o nome do arquivo começando pelo ID do caso.
 
-Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
+Execuções: a primeira em 16/11/2026 e a reexecução completa em 29/11/2026, sobre a `main` com todas as entregas. Toda evidência de 29/11 traz a data e a hora da execução no próprio arquivo (cabeçalho dos logs, faixa nos prints e nos vídeos, campo `fetchTime` dos relatórios do Lighthouse). Ambiente: seção 5 do plano de testes.
 
 ## Resumo
 
@@ -30,13 +30,15 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | CT20 | OWASP A05 | Segurança | Passou |
 | CT21 | OWASP A07 (força bruta) | Segurança | Passou |
 | CT22 | OWASP A03 (XSS) · DEF-01 | Segurança / E2E (regressão) | Passou |
-| CT23 | OWASP A06 (componentes vulneráveis) | Segurança (dependências) | Passou |
+| CT23 | OWASP A06 (componentes vulneráveis) | Segurança (dependências) | Falhou (DEF-15 aberto) |
 | CT24 | OWASP Top 10 | Segurança (varredura) | Passou |
-| CT25 | RNF05 · US09 · US10 · US12 | Usabilidade | Não executado |
-| CT26 | Regressão (bônus) | Regressão (CI) | Passou (parcial) |
-| CT27 | RNF01 · RNF02 · TS04 | Usabilidade automática (Lighthouse) | Passou |
+| CT25 | RNF01 · US09 · US10 · US12 | Usabilidade | Não executado |
+| CT26 | Regressão (bônus) | Regressão (CI) | Passou |
+| CT27 | RNF01 · RNF06 · RNF02 · TS04 | Usabilidade automática (Lighthouse) | Passou |
+| CT28 | RNF08 · TS07 | Integração / Segurança (LGPD) | Passou |
+| CT29 | RNF05 · RNF04 · TS08 | Integração (disponibilidade) | Passou |
 
-**27 casos:** 25 passaram (o CT26 em parte), 0 falharam, 1 ainda não executado (CT25, depende da equipe).
+**29 casos:** 27 passaram, 1 falhou (CT23: o `npm audit` de 29/11 achou uma falha nova numa biblioteca usada pelo Prisma, registrada como DEF-15) e 1 não foi executado (CT25, teste com usuarios; o motivo está no próprio caso).
 
 ## Casos
 
@@ -52,7 +54,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | 13 e 25 recusadas; 14 e 24 aceitas |
 | Resultado obtido | 13 e 25 recusadas; 14 e 24 aceitas |
 | Status | Passou |
-| Evidência | `01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt` |
+| Evidência | `01-unitarios/CT01-a-CT05-testes-unitarios-e-cobertura.txt` e `.png` |
 
 ### CT02
 
@@ -66,7 +68,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Hoje aceito; ontem recusado ("já passou"); >365 dias recusado |
 | Resultado obtido | Hoje aceito; ontem e >365 dias recusados com a mensagem certa |
 | Status | Passou |
-| Evidência | `01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt` |
+| Evidência | `01-unitarios/CT01-a-CT05-testes-unitarios-e-cobertura.txt` e `.png` |
 
 ### CT03
 
@@ -80,7 +82,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | 404; 409; 409; 422 com irPara perfil.html; pode = true |
 | Resultado obtido | 404; 409; 409; 422 com irPara perfil.html; pode = true |
 | Status | Passou |
-| Evidência | `01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt` |
+| Evidência | `01-unitarios/CT01-a-CT05-testes-unitarios-e-cobertura.txt` e `.png` |
 
 ### CT04
 
@@ -94,7 +96,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Hash BCrypt custo 10, sem a senha dentro; senha certa confere, errada não; dois hashes da mesma senha diferentes |
 | Resultado obtido | $2b$10$…, senha não aparece, comparação certa, hashes diferentes (sal) |
 | Status | Passou |
-| Evidência | `01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt` |
+| Evidência | `01-unitarios/CT01-a-CT05-testes-unitarios-e-cobertura.txt` e `.png` |
 
 ### CT05
 
@@ -104,11 +106,11 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Tipo | Unidade (cobertura) |
 | Pré-condições | Código das regras em backend/src |
 | Passos | Rodar npm run test:cobertura |
-| Dados | 112 testes de unidade |
+| Dados | 122 testes de unidade |
 | Resultado esperado | Cobertura de linhas das regras ≥ 60% |
-| Resultado obtido | 112/112 passaram; 99,34% das linhas, 97,77% dos ramos, 98,90% das funções |
+| Resultado obtido | 29/11: 122/122 passaram; 99,36% das linhas, 97,84% dos ramos, 98,95% das funções (16/11: 112/112, 99,34%) |
 | Status | Passou |
-| Evidência | 01-unitarios/CT01-a-CT05-saida-npm-run-test-cobertura.txt e 01-unitarios/CT05-lcov.info |
+| Evidência | `01-unitarios/CT01-a-CT05-testes-unitarios-e-cobertura.txt` e `.png`; `01-unitarios/CT05-lcov.info` |
 
 ### CT06
 
@@ -122,7 +124,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | 201; e-mail gravado em minúsculas; senhaHash em BCrypt; hash fora da resposta; 2º cadastro 409 e 1 conta só |
 | Resultado obtido | 201; ana@teste.com; $2b$10$…; resposta sem senhaHash; 409 e count = 1 |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT07
 
@@ -136,7 +138,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Senha errada 401; certa 200 com token; /sessao/eu devolve perfil JOVEM |
 | Resultado obtido | 401; 200; perfil JOVEM e e-mail certo |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT08
 
@@ -150,7 +152,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Pendente 403 e 0 vagas no banco; vaga ABERTA aparece no mural; encerrada some e detalhe 404; empresa não validada some; página 3 com 5 vagas |
 | Resultado obtido | Tudo conforme o esperado |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT09
 
@@ -164,7 +166,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | 201; status EM_ANALISE; 1 linha de histórico (de vazio para Em análise); 1 notificação "foi enviada" |
 | Resultado obtido | 201; EM_ANALISE; histórico com statusAnterior nulo; 1 notificação |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT10
 
@@ -178,7 +180,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Um 201 e quatro 409; 1 candidatura no banco; Bruno 422 com irPara perfil.html e nada gravado |
 | Resultado obtido | [201, 409, 409, 409, 409]; count = 1; Bruno 422 |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT11
 
@@ -192,7 +194,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Histórico EM_ANALISE→APROVADA; jovem vê o status e 3 não lidas; inválido 400 sem mudar; outra empresa 404 nas 3 rotas e log; notificação lida só pelo dono |
 | Resultado obtido | Tudo conforme o esperado; log "[acesso negado] usuario 2 (empresa)…" |
 | Status | Passou |
-| Evidência | `02-integracao/CT06-a-CT11-e-CT17-a-CT21-saida-npm-run-test-integracao.txt` |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `.png` |
 
 ### CT12
 
@@ -206,7 +208,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | "1 vaga encontrada."; aviso de perfil incompleto; "Candidatura enviada! Status: Em análise."; card "Em análise" |
 | Resultado obtido | Todas as telas como o esperado |
 | Status | Passou |
-| Evidência | `03-e2e/CT12-E2E01-jovem-ate-a-candidatura.mp4` |
+| Evidência | `03-e2e/CT12-E2E01-jovem-ate-a-candidatura.mp4`, `CT12-E2E01-tela-final.png` e `CT12-a-CT14-e-CT22-testes-e2e.txt` |
 
 ### CT13
 
@@ -220,7 +222,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Aviso "O jovem foi notificado."; sino com 2; histórico "Em análise → Aprovada"; sino cai para 1 |
 | Resultado obtido | Conforme o esperado |
 | Status | Passou |
-| Evidência | `03-e2e/CT13-E2E02-empresa-aprova-jovem-notificado.mp4` |
+| Evidência | `03-e2e/CT13-E2E02-empresa-aprova-jovem-notificado.mp4`, `CT13-E2E02-tela-final.png` e `CT12-a-CT14-e-CT22-testes-e2e.txt` |
 
 ### CT14
 
@@ -234,7 +236,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Aviso de empresa não validada; "Documentos enviados"; "Decisão registrada"; "Vaga publicada."; vaga no mural |
 | Resultado obtido | Conforme o esperado |
 | Status | Passou |
-| Evidência | `03-e2e/CT14-E2E03-empresa-validada-pelo-admin.mp4` |
+| Evidência | `03-e2e/CT14-E2E03-empresa-validada-pelo-admin.mp4`, `CT14-E2E03-tela-final.png` e `CT12-a-CT14-e-CT22-testes-e2e.txt` |
 
 ### CT15
 
@@ -242,13 +244,13 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 |---|---|
 | Requisito | RNF02 |
 | Tipo | Desempenho (uso normal) |
-| Pré-condições | API no ar com 1.023 vagas |
+| Pré-condições | API no ar com cerca de 1.050 vagas (massa do TS05 + vagas de exemplo) |
 | Passos | node test/carga/rotas.js: 100 pedidos em sequência em cada uma das 8 rotas principais |
-| Dados | Conta ana@teste.com |
+| Dados | Conta jovem-demo@teste.com (npm run contas:demo) |
 | Resultado esperado | p95 de cada rota bem abaixo de 2 s, sem erros |
-| Resultado obtido | p95 de 1,5 ms (/saude) a 60 ms (login, por causa do BCrypt); mural 5,9 ms; 0 erros |
+| Resultado obtido | 29/11: p95 de 1,6 ms (/saude) a 77 ms (login, por causa do bcrypt); mural 9,1 ms; busca 13,9 ms; 0 erros em 800 pedidos |
 | Status | Passou |
-| Evidência | `04-desempenho-e-carga/CT15-tempo-das-rotas-uso-normal.json` |
+| Evidência | `04-desempenho-e-carga/CT15-tempo-das-rotas-uso-normal.txt`, `.png` e `.json` |
 
 ### CT16
 
@@ -257,12 +259,12 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Requisito | RNF02 · TS05 |
 | Tipo | Carga |
 | Pré-condições | npm run massa:vagas (1.000 vagas) |
-| Passos | node test/carga/mural.js com 50, 100, 200, 400, 800, 1.200 e 1.600 usuarios, 30 s cada |
+| Passos | node test/carga/mural.js com 50, 100, 200, 400, 800 e 1.600 usuarios, 20 s cada (em 16/11: 30 s cada, incluindo 1.200) |
 | Dados | Pedidos sorteados entre 9 caminhos do mural |
 | Resultado esperado | Com 100 usuarios, p95 ≤ 2 s e sem erros; achar o ponto de degradação |
-| Resultado obtido | 100 usuarios: p95 228 ms, 534 pedidos/s, 0 erros. Vazão estabiliza em ~520/s; p95 passa de 2 s entre 800 e 1.200 usuarios |
+| Resultado obtido | 29/11: 50 usuarios p95 192 ms; 100 usuarios p95 281 ms e 471 pedidos/s; 200 usuarios p95 529 ms; 0 erros em todos os níveis. A vazão para de crescer em ~450 a 470 pedidos/s a partir de 100 usuarios (ponto de degradação): daí em diante o tempo cresce junto com a fila. p95 de 1,98 s com 800 usuarios e 4,0 s com 1.600. Resultado igual ao de 16/11 |
 | Status | Passou |
-| Evidência | 04-desempenho-e-carga/CT16-graficos-carga-50-a-1600-usuarios.png e CT16-resultados-carga.json |
+| Evidência | `04-desempenho-e-carga/CT16-graficos-carga-50-a-1600-usuarios.png`, `CT16-carga-mural-50-a-1600-usuarios.txt`, `.png` e `.json` |
 
 ### CT17
 
@@ -276,7 +278,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Tratado como texto: 0 vagas, tabela intacta, login 401, id inválido 404 |
 | Resultado obtido | Depois das correções DEF-04 e DEF-05, tudo conforme o esperado (antes: q=% trazia todas e o id "1 OR 1=1" abria a vaga 1) |
 | Status | Passou |
-| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+| Evidência | `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `.png` |
 
 ### CT18
 
@@ -290,7 +292,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | 401 para os tokens; mesma resposta para e-mail inexistente e senha errada; hash nunca na resposta |
 | Resultado obtido | Conforme o esperado |
 | Status | Passou |
-| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+| Evidência | `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `.png` |
 
 ### CT19
 
@@ -304,7 +306,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Conta nasce JOVEM; 403 nas rotas de outro perfil; 401 sem login |
 | Resultado obtido | Conforme o esperado |
 | Status | Passou |
-| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+| Evidência | `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `.png` |
 
 ### CT20
 
@@ -318,7 +320,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | CSP, nosniff, X-Frame-Options DENY, sem X-Powered-By; CORS sem liberar outro site |
 | Resultado obtido | Depois das correções DEF-02 e DEF-08, conforme o esperado (antes: sem cabeçalhos, X-Powered-By: Express e CORS *) |
 | Status | Passou |
-| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+| Evidência | `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `.png` |
 
 ### CT21
 
@@ -332,7 +334,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Bloqueio temporário (429) e liberação depois de 15 minutos |
 | Resultado obtido | Depois da correção DEF-03: 429 na 6ª tentativa; teste de unidade confirma a liberação em 15 min (antes: tentativas ilimitadas) |
 | Status | Passou |
-| Evidência | `05-seguranca/CT17-a-CT21-saida-testes-de-seguranca.txt` |
+| Evidência | `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` e `.png` |
 
 ### CT22
 
@@ -346,7 +348,7 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | O título aparece como texto e nenhum script roda |
 | Resultado obtido | Antes: o script rodou e leu o token da sessão. Depois da correção DEF-01: aparece como texto, nenhuma tag <img> criada e nenhum alerta aberto |
 | Status | Passou |
-| Evidência | 03-e2e/CT22-SEC07-xss-titulo-da-vaga.mp4; 05-seguranca/CT22-SEC07-xss-antes-da-correcao.png e CT22-SEC07-xss-depois-da-correcao.png |
+| Evidência | `03-e2e/CT22-SEC07-xss-titulo-da-vaga.mp4` e `CT22-SEC07-xss-tela-final.png` (29/11); `05-seguranca/CT22-SEC07-xss-antes-da-correcao-16-11-2026.png` e `CT22-SEC07-xss-depois-da-correcao-16-11-2026.png` |
 
 ### CT23
 
@@ -358,9 +360,9 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Passos | Rodar npm audit antes e depois das atualizações |
 | Dados | package-lock.json |
 | Resultado esperado | Nenhuma falha alta ou crítica |
-| Resultado obtido | Antes: 5 altas e 1 moderada. Depois (DEF-06 e DEF-07): 0 |
-| Status | Passou |
-| Evidência | 05-seguranca/CT23-npm-audit-antes.json e CT23-npm-audit-depois.json |
+| Resultado obtido | 16/11: antes, 5 altas e 1 moderada; depois das correções DEF-06 e DEF-07, 0. 29/11: 3 altas novas, todas da mesma falha (ReDoS na biblioteca `effect`, publicada depois de 16/11), que chega pelo `prisma` (linha de comando). Registrada como DEF-15 |
+| Status | Falhou (DEF-15 aberto) |
+| Evidência | `05-seguranca/CT23-npm-audit.txt` e `.png` (29/11); `CT23-npm-audit-antes-da-correcao-16-11-2026.json` e `CT23-npm-audit-depois-da-correcao-16-11-2026.json` |
 
 ### CT24
 
@@ -374,21 +376,21 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 | Resultado esperado | Nenhum alerta alto; médios corrigidos ou justificados |
 | Resultado obtido | 1ª: 0 alto, 1 médio (CORS). 2ª: 0 alto, 1 médio (anti-CSRF, falso positivo: a sessão não usa cookie) |
 | Status | Passou |
-| Evidência | 05-seguranca/CT24-zap-1-primeira-varredura.html e CT24-zap-2-depois-das-correcoes.html |
+| Evidência | `05-seguranca/CT24-zap-1-primeira-varredura-16-11-2026.html` e `CT24-zap-2-depois-das-correcoes-16-11-2026.html` (a data e a hora estão no próprio relatório do ZAP) |
 
 ### CT25
 
 | Campo | Valor |
 |---|---|
-| Requisito | RNF05 · US09 · US10 · US12 |
+| Requisito | RNF01 · US09 · US10 · US12 |
 | Tipo | Usabilidade |
 | Pré-condições | 3 usuarios que não conhecem o sistema; roteiro em docs/testes/m3-usabilidade.md |
 | Passos | Cada usuario faz 5 tarefas sem ajuda; observador anota tempo, erros e pedidos de ajuda; no fim responde o SUS |
 | Dados | Tarefas T1 a T5 do roteiro |
 | Resultado esperado | Pelo menos 4 das 5 tarefas concluídas sem ajuda por usuario; SUS médio ≥ 68 |
-| Resultado obtido | A preencher pela equipe |
+| Resultado obtido | Não executado. A equipe não conseguiu reunir 3 usuarios de fora do projeto dentro do prazo da M3. A parte automática da usabilidade e da acessibilidade foi feita no CT27 (Lighthouse), mas ela não substitui a observação de pessoas: fica como pendência declarada |
 | Status | Não executado |
-| Evidência | 06-usabilidade/CT25-U1… (fichas e gravação de tela) |
+| Evidência | Roteiro pronto em `docs/testes/m3-usabilidade.md` |
 
 ### CT26
 
@@ -396,24 +398,52 @@ Execução: 16/11/2026 · ambiente descrito no plano de testes (seção 5).
 |---|---|
 | Requisito | Regressão (bônus) |
 | Tipo | Regressão (CI) |
-| Pré-condições | Pull request aberto para a main |
+| Pré-condições | Pull request aberto para a main, ou merge na main |
 | Passos | GitHub Actions roda os testes de unidade com cobertura e os de integração com PostgreSQL |
 | Dados | .github/workflows/ci.yml |
 | Resultado esperado | Os dois jobs verdes; se um teste falha, o merge fica bloqueado |
-| Resultado obtido | PR #17: o job "Backend" rodou os 66 testes de unidade com cobertura (99,59% das linhas) e ficou verde; o merge segue bloqueado até a aprovação de um colega. O job de integração com PostgreSQL entra no PR #24 e roda quando esse PR apontar para a main. |
-| Status | Passou (parcial) |
-| Evidência | `07-regressao-ci/CT26-ci-pr17-testes-e-cobertura.jpg` e `CT26-ci-pr17-passos-verdes.jpg` |
+| Resultado obtido | Os dois jobs rodam em todo PR e em todo merge na main; no merge do PR #33 (29/11, 17:04) ficaram verdes. A regressão pegou um defeito de verdade: no PR #30 (TS08), o job "Backend" falhou porque a mudança na rota de saúde quebrou um teste antigo do HTTPS (DEF-12); depois da correção, o mesmo PR passou. Depois da correção do DEF-13, a suíte foi reexecutada (122/122 de unidade e 4/4 E2E), e o E2E de novo depois do DEF-18 (4/4) |
+| Status | Passou |
+| Evidência | `07-regressao/CT26-ci-main-pr33-jobs-verdes.png`, `DEF-12-ci-pr30-falhou-antes-da-correcao.png` (com `-detalhe-do-erro.png` e `-log-dos-testes-1.png` e `-2.png`), `DEF-12-ci-pr30-passou-depois-da-correcao.png`, `CT26-regressao-depois-do-DEF-13-unitarios.txt`, `-DEF-13-e2e.txt` e `-DEF-18-e2e.txt` (com `.png`); da 1ª execução, `CT26-ci-pr17-*-16-11-2026.jpg` |
 
 ### CT27
 
 | Campo | Valor |
 |---|---|
-| Requisito | RNF01 · RNF02 · TS04 |
+| Requisito | RNF01 · RNF06 · RNF02 · TS04 |
 | Tipo | Usabilidade automática (Lighthouse) |
-| Pré-condições | API no ar com 1.003 vagas |
-| Passos | Lighthouse 13.6.0, perfil desktop, nas 6 telas públicas, antes e depois das correções |
+| Pré-condições | API no ar com as vagas da massa e as de exemplo |
+| Passos | Lighthouse 13.6.0 nas 6 telas públicas, antes e depois das correções (16/11 no perfil desktop; 29/11 na emulação de celular, que é o padrão da ferramenta) |
 | Dados | Página inicial, mural, detalhe da vaga, login, cadastro de jovem e de empresa |
 | Resultado esperado | Acessibilidade ≥ 90 e CLS ≤ 0,1 em todas as telas |
-| Resultado obtido | Acessibilidade 100 em todas. O mural tinha CLS 0,766 e desempenho 76 (DEF-10); depois da correção, CLS 0,098 e desempenho 98. Erro 404 do favicon em todas as telas (DEF-11), corrigido. Detalhe da vaga ficou com CLS 0,101, no limite. |
+| Resultado obtido | 16/11: acessibilidade 100 em todas; o mural tinha CLS 0,766 e desempenho 76 (DEF-10), corrigido para 0,098 e 98; erro 404 do favicon (DEF-11), corrigido. 29/11: o detalhe da vaga mediu CLS 0,332 e desempenho 83 (DEF-13); depois da correção, CLS 0,053 e desempenho 98. Resultado final: acessibilidade 100, boas práticas 100 e desempenho de 98 a 99 nas 6 telas. A medição extra nas telas com login achou o DEF-14 (aberto) |
 | Status | Passou |
-| Evidência | `06-usabilidade/CT27-lighthouse-antes/` e `CT27-lighthouse-depois/` (relatórios HTML) |
+| Evidência | `06-usabilidade-e-acessibilidade/CT27-resumo-lighthouse-29-11.png`, `CT27-lighthouse-29-11/` e `DEF-13-antes-da-correcao/` (29/11); `CT27-lighthouse-16-11-antes/` e `CT27-lighthouse-16-11-depois/` (relatórios HTML) |
+
+### CT28
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF08 · TS07 |
+| Tipo | Integração / Segurança (LGPD) |
+| Pré-condições | Empresa A com vaga e candidatura de um jovem; empresa B sem candidatura dele |
+| Passos | Empresa B tenta abrir a candidatura; empresa A abre; varrer o mural e o detalhe da vaga atrás de dados pessoais; jovem pede a exclusão (sem senha, senha errada, senha certa); tentar entrar de novo |
+| Dados | Telefone (47) 99999-1111, endereço "Rua A, 10", e-mail carla@teste.com |
+| Resultado esperado | B recebe 404 sem dado pessoal; A vê o currículo; rotas públicas sem telefone, endereço ou e-mail; pedido registrado com prazo de 15 dias e concluído; login e token antigo recusados; perfil, currículo e notificações apagados; candidatura mantida como "Conta excluída" |
+| Resultado obtido | Conforme o esperado (10 testes de integração e 9 de unidade) |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` e `05-seguranca/CT17-a-CT21-CT28-testes-de-seguranca.txt` (testes "TS07") |
+
+### CT29
+
+| Campo | Valor |
+|---|---|
+| Requisito | RNF05 · RNF04 · TS08 |
+| Tipo | Integração (disponibilidade) |
+| Pré-condições | API no ar com o banco |
+| Passos | Chamar `GET /saude/banco`; ligar `FORCAR_HTTPS` e chamar `/saude`, `/saude/banco` e `/vagas` em HTTP |
+| Dados | FORCAR_HTTPS=true |
+| Resultado esperado | `/saude/banco` responde 200 com `"banco":"ok"`; com HTTPS forçado, as rotas de saúde respondem em HTTP (para o verificador da hospedagem) e `/vagas` redireciona com 301 |
+| Resultado obtido | Conforme o esperado |
+| Status | Passou |
+| Evidência | `02-integracao/CT06-a-CT11-CT17-a-CT21-CT28-CT29-testes-de-integracao.txt` (testes "TS08") |

@@ -2,6 +2,8 @@
 
 Roteiro para a equipe aplicar com **3 usuarios reais** (1 por integrante). O caso de teste é o CT25, e o requisito é o RNF01 (usabilidade).
 
+> **Situação em 29/11/2026: não executado.** A equipe não conseguiu reunir 3 usuarios de fora do projeto dentro do prazo da M3, e não registramos resultados que não aconteceram. A parte automática (Lighthouse, CT27) foi feita, mas não substitui a observação de pessoas. O roteiro abaixo continua valendo, inclusive para a TS06 (5 jovens).
+
 ## Quem participa
 
 - Pessoas de 18 a 24 anos que nunca usaram o sistema, como amigos, colegas de outra turma ou parentes. Com 18 anos ou mais não é preciso termo assinado por responsável.
@@ -80,7 +82,7 @@ Perguntas abertas: "O que foi mais difícil?" e "O que você mudaria?"
 |---|---|---|---|---|
 | USA-01 | | | | |
 
-## Evidências para o Drive (pasta `06-usabilidade`)
+## Evidências para o Drive (pasta `06-usabilidade-e-acessibilidade`)
 
 - `CT25-U1-gravacao.mp4`, `CT25-U2-gravacao.mp4`, `CT25-U3-gravacao.mp4`
 - `CT25-U1-ficha.pdf` (ou foto da ficha), um arquivo para cada participante

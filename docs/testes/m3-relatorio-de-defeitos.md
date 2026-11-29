@@ -2,7 +2,7 @@
 
 Defeitos encontrados pelos testes da M3, com a gravidade na classificação vista em aula: **pequeno** (incomoda, mas não compromete o uso nem os dados), **grande** (compromete uma função ou a segurança, mas tem contorno ou depende de condição específica) e **muito sério** (expõe dados ou contas, ou impede o uso).
 
-DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). DEF-10 e DEF-11 foram corrigidos na branch `m3-lighthouse` em 21/11/2026. As correções de DEF-01 a DEF-09 ganharam um teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão). DEF-10 e DEF-11 são conferidos rodando o Lighthouse de novo.
+DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no mesmo dia (16/11/2026). DEF-10 e DEF-11 foram corrigidos em 21/11/2026. DEF-12 a DEF-18 apareceram em 29/11/2026: um pela verificação do GitHub, três olhando o sistema rodando, dois na reexecução completa dos testes e um numa medição extra de layout. Cinco foram corrigidos e retestados no mesmo dia; dois ficaram abertos, com a causa e a correção proposta. As correções de DEF-01 a DEF-09 e do DEF-12 têm teste automatizado, então o defeito não volta sem que a verificação do GitHub acuse (teste de regressão). Os de layout (DEF-10, DEF-11, DEF-13, DEF-16, DEF-17 e DEF-18) são conferidos medindo de novo, com o Lighthouse ou com o script de medição descrito em cada um.
 
 ## Resumo
 
@@ -19,8 +19,15 @@ DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no
 | DEF-09 | Formulários com senha sem `method="post"` | Pequeno | OWASP ZAP | CT24 | Corrigido e retestado |
 | DEF-10 | Mural pula para o lado quando as vagas chegam (CLS 0,766) | Grande | Lighthouse | CT27 | Corrigido e retestado |
 | DEF-11 | Erro 404 do `favicon.ico` no console de todas as telas | Pequeno | Lighthouse | CT27 | Corrigido e retestado |
+| DEF-12 | Rota de saúde quebra em pedido sem `req.path` (TS08) | Pequeno | Verificação do GitHub (CI) | CT26, CT29 | Corrigido e retestado |
+| DEF-13 | Detalhe da vaga pula quando a vaga carrega (CLS 0,332) | Grande | Lighthouse | CT27 | Corrigido e retestado |
+| DEF-14 | Telas com login pulam quando o cabeçalho é montado (CLS até 0,95) | Grande | Medição de layout nas telas com login | CT27 | **Aberto** |
+| DEF-15 | Biblioteca `effect` (usada pelo Prisma) com falha conhecida | Pequeno | `npm audit` | CT23 | **Aberto** |
+| DEF-16 | Selo da página inicial ilegível no tema escuro (contraste 1,1:1) | Pequeno | Olhando o sistema rodando | — (TS04) | Corrigido e retestado |
+| DEF-17 | Botões do cabeçalho logado saem da tela no tablet | Grande | Olhando o sistema rodando + medição em 10 larguras | — (TS04) | Corrigido e retestado |
+| DEF-18 | Texto do botão "Entrar para se candidatar" invisível (azul sobre azul) | Grande | Olhando o sistema rodando | — (US10, TS04) | Corrigido e retestado |
 
-**Total:** 11 defeitos (1 muito sério, 6 grandes, 4 pequenos). Nenhum continua aberto.
+**Total:** 18 defeitos (1 muito sério, 10 grandes, 7 pequenos). 16 corrigidos e retestados; 2 abertos (DEF-14 e DEF-15), com causa e correção proposta.
 
 ## Detalhes
 
@@ -177,6 +184,104 @@ DEF-01 a DEF-09 foram corrigidos na branch `m3-testes-seguranca` e retestados no
 | Correção | `frontend/favicon.ico` com o "CJ" da marca. |
 | Commit | `d05564c` |
 | Reteste | Boas práticas 100 nas 6 telas. Passou. |
+
+### DEF-12 · Rota de saúde quebra em pedido sem `req.path`
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT26 (regressão no CI) · CT29 |
+| Como reproduzir | Abrir o PR #30 (TS08) e esperar a verificação do GitHub. |
+| Esperado | Os dois jobs verdes. |
+| Obtido | O job "Backend" falhou: `TypeError: Cannot read properties of undefined (reading 'startsWith')` em `src/https.js`, no teste unitário do HTTPS (TS02). |
+| Causa | A TS08 fez a rota `/saude` escapar do redirecionamento para HTTPS lendo `req.path`. O Express sempre preenche esse campo, mas o teste antigo do TS02 monta um pedido de mentira sem ele. No sistema rodando nada quebrava; foi o teste de regressão que pegou. |
+| Correção | Quando `req.path` não vem, a função usa `req.originalUrl`. Ganhou um teste de unidade para a rota de saúde com HTTPS forçado. |
+| Commit | `18f8490` |
+| Reteste | O mesmo PR #30 rodou de novo e os dois jobs ficaram verdes. Prints de tela inteira, com data e hora do Windows: `DEF-12-ci-pr30-falhou-antes-da-correcao.png` e `DEF-12-ci-pr30-passou-depois-da-correcao.png`. Passou. |
+
+### DEF-13 · Detalhe da vaga pula quando a vaga carrega
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT27 |
+| Como reproduzir | Rodar o Lighthouse no detalhe de uma vaga com descrição longa (por exemplo, as de `npm run vagas:exemplo`). |
+| Esperado | CLS até 0,1. |
+| Obtido | CLS 0,332 e desempenho 83 (relatório em `DEF-13-antes-da-correcao/`). |
+| Causa | A mesma do DEF-10: o quadro do detalhe começa pequeno, cresce quando a vaga chega da API e, por estar centralizado na vertical, empurra a tela inteira. A correção do DEF-10 prendeu no topo só as telas de lista. |
+| Correção | O quadro do detalhe também fica preso no topo (`.auth-section:has(.painel-detalhe-vaga)`). |
+| Commit | `e3d6c98` |
+| Reteste | Lighthouse duas vezes: CLS 0,053 e desempenho 99; na rodada final das 6 telas, 98. Regressão completa depois da correção: 122/122 de unidade e 4/4 E2E. Passou. |
+
+### DEF-14 · Telas com login pulam quando o cabeçalho é montado
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | CT27 (medição extra, fora do Lighthouse, que só cobre as telas públicas) |
+| Como reproduzir | Com um jovem ou uma empresa logados, abrir "Meu perfil", "Minhas candidaturas", "Minhas vagas" ou o mural numa tela de 412 ou 768 px de largura e medir o CLS (`PerformanceObserver` de `layout-shift`). |
+| Esperado | CLS até 0,1. |
+| Obtido | CLS de 0,13 a 0,95, dependendo da tela e da largura. A tela inteira desce de uma vez logo depois de aparecer. |
+| Causa | Medida no navegador: o HTML é desenhado antes de o `script.js` (no fim da página) ser baixado, então o cabeçalho aparece como de visitante, com 57 px de altura. Em seguida o script troca "Entrar / Criar conta" pelos botões do usuario, e o cabeçalho passa para 152 px (195 px no celular), empurrando todo o conteúdo. |
+| Tentativa | Montar os botões na hora, com o perfil que já vem no token, sem esperar a API. Melhorou alguns casos, mas não resolve: a espera pelo download do script continua. A mudança foi desfeita para não mexer no cabeçalho das 15 telas na véspera da entrega. |
+| Correção proposta | Decidir a cara do cabeçalho antes do primeiro desenho: um script pequeno no `<head>` marca no `<html>` se há sessão e qual o perfil, e o CSS já reserva a altura certa do cabeçalho para cada perfil e largura. |
+| Situação | Aberto |
+
+### DEF-15 · Biblioteca `effect` com falha conhecida
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | CT23 · OWASP A06 |
+| Como reproduzir | `npm audit` dentro de `backend/`. |
+| Esperado | Nenhuma falha alta ou crítica. |
+| Obtido | 3 falhas altas, todas a mesma: ReDoS (expressão regular que pode travar com uma entrada maliciosa) na biblioteca `effect` até a 3.22.0 (GHSA-7589-6fvf-x4pw). O aviso foi publicado depois da execução de 16/11. |
+| Causa | O `@prisma/config` (parte da linha de comando do Prisma) prende a `effect` na versão 3.20.0. |
+| Risco | Baixo. A `effect` só roda nos comandos do Prisma (`generate`, `migrate`), com o arquivo de configuração do próprio projeto. Não está no caminho das requisições: o `@prisma/client` não usa essa biblioteca, então ninguém de fora consegue mandar a entrada que dispara a falha. |
+| Correção proposta | Não aceitar a sugestão do `npm audit fix --force`, que volta o Prisma para a versão 6.12 (troca de versão principal). Em vez disso, forçar só a `effect` na 3.22.5 com `"overrides": { "effect": "3.22.5" }` no `package.json` e conferir `prisma validate`, `prisma generate`, as migrações e as suítes de teste. Fica para a equipe aprovar, porque muda uma dependência do projeto. |
+| Situação | Aberto |
+
+### DEF-16 · Selo da página inicial ilegível no tema escuro
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Pequeno |
+| Caso de teste | TS04 (WCAG 2.1 AA) |
+| Como reproduzir | Abrir a página inicial e trocar para o tema escuro. |
+| Esperado | Contraste de pelo menos 4,5:1 entre o texto e o fundo. |
+| Obtido | Texto azul-claro sobre fundo cinza: contraste de 1,1:1, quase invisível. |
+| Causa | O fundo do selo era branco translúcido, pensado para o tema claro. Sobre o fundo escuro ele vira cinza médio. |
+| Correção | No tema escuro, o fundo do selo passa a ser um azul bem fraco. |
+| Commit | `6901539` (PR #31) |
+| Reteste | Contraste calculado: 6,2:1. Prints nos dois temas. Passou. |
+
+### DEF-17 · Botões do cabeçalho logado saem da tela no tablet
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | TS04 (responsividade) |
+| Como reproduzir | Entrar como jovem e abrir qualquer tela numa largura entre 761 e 1100 px (tablet). |
+| Esperado | Nenhum elemento passa da borda da tela. |
+| Obtido | Os botões do cabeçalho passavam 175 px da borda (65 px para a empresa) e aparecia rolagem lateral. Medido em 7 telas. |
+| Causa | Nessa faixa o cabeçalho fica numa linha só, e logado ele tem bem mais botões do que o de visitante. |
+| Correção | Entre 761 e 1100 px, o menu desce para uma linha própria e os botões quebram linha se ainda faltar espaço. |
+| Commit | `e362ea5` (PR #31) |
+| Reteste | 15 telas em 10 larguras (320 a 1440 px), logado como jovem, empresa e admin: nenhum elemento passa da borda. Passou. |
+
+### DEF-18 · Texto do botão "Entrar para se candidatar" invisível
+
+| Campo | Valor |
+|---|---|
+| Gravidade | Grande |
+| Caso de teste | US10 · TS04 |
+| Como reproduzir | Sem login, abrir o detalhe de qualquer vaga e olhar o botão no fim da página. |
+| Esperado | O botão mostra "Entrar para se candidatar". |
+| Obtido | Um retângulo azul sem texto, nos dois temas. Quem chega pelo mural não sabe o que o botão faz. O mesmo acontecia com "Ver vagas abertas" em "Minhas candidaturas" vazia. |
+| Causa | O botão é um link (`<a>`). A regra `.auth-form a`, que pinta os links do formulário com a cor primária, é mais específica que `.register-button` e ganhava: texto azul sobre fundo azul. |
+| Correção | `.auth-form a.register-button` volta a usar a cor de contraste do botão. |
+| Commit | `1505cee` |
+| Reteste | Cor calculada pelo navegador nos dois temas: texto escuro sobre azul-claro (cerca de 7,6:1) e branco sobre azul (5,2:1). Prints conferidos. Passou. |
 
 ## Limitações que ficaram (não são defeitos desta entrega)
 

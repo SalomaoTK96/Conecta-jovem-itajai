@@ -2272,6 +2272,15 @@ select:focus-visible {
   text-decoration: none;
 }
 
+/* DEF-18: ".auth-form a" pinta todo link do formulário com a cor primária, e
+   ganha do ".register-button" por ser mais específica. Nos botões que são
+   link ("Entrar para se candidatar", "Ver vagas abertas") o texto ficava
+   azul sobre o fundo azul e sumia, nos dois temas. */
+.auth-form a.register-button {
+  color: var(--primary-contrast);
+  text-decoration: none;
+}
+
 .painel-detalhe-vaga .situacao-candidatura {
   margin: 0;
   padding: 0.75rem 1rem;
@@ -2534,6 +2543,12 @@ html {
 }
 
 .auth-section:has(.painel-mural, .painel-candidatos, .painel-minhas-candidaturas, .painel-notificacoes, .painel-vagas) {
+  align-items: flex-start;
+}
+
+/* DEF-13: o detalhe da vaga tinha o mesmo problema. O quadro cresce quando a
+   vaga chega da API e, centralizado na vertical, empurrava a tela (CLS 0,33). */
+.auth-section:has(.painel-detalhe-vaga) {
   align-items: flex-start;
 }
 
