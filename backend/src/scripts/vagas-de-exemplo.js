@@ -4,16 +4,19 @@
 // confundir com vaga de verdade.
 //
 // Uso, dentro de backend/:  npm run vagas:exemplo
-// Rodar de novo não duplica: vaga com o mesmo título na mesma empresa é pulada.
+// Cada empresa é uma conta de verdade: entra pela tela de login com o e-mail
+// dela e a senha do DEMO_SENHA do .env (a mesma do npm run contas:demo).
+// Rodar de novo não duplica: vaga com o mesmo título na mesma empresa é
+// pulada, e a senha das 3 contas é acertada para o DEMO_SENHA atual.
 // Os prazos são contados a partir do dia em que o script roda.
 
 require("dotenv/config");
 
-const crypto = require("node:crypto");
-
 const banco = require("../banco");
 const { conferirVaga } = require("../vagas/regras");
 const { cnpjValido } = require("../empresas/regras");
+const { gerarHash } = require("../seguranca/senha");
+const { TAMANHO_MINIMO_DA_SENHA } = require("../jovens/regras");
 
 const UM_DIA = 24 * 60 * 60 * 1000;
 
@@ -32,9 +35,9 @@ function cnpjComDigitos(base) {
 }
 
 const EMPRESAS = [
-  { chave: "mercado", email: "exemplo-mercado@teste.com", razaoSocial: "Mercado Bom Preço (exemplo)", base: "980000000001" },
-  { chave: "transportes", email: "exemplo-transportes@teste.com", razaoSocial: "Rota Sul Transportes (exemplo)", base: "980000000002" },
-  { chave: "escritorio", email: "exemplo-escritorio@teste.com", razaoSocial: "Escritório Contábil Farol (exemplo)", base: "980000000003" },
+  { chave: "mercado", email: "exemplo-mercado@teste.com", razaoSocial: "Mercado Bom Preço (exemplo)", base: "980000000001", nomeResponsavel: "Responsável do Mercado (exemplo)", telefone: "(47) 90000-0002" },
+  { chave: "transportes", email: "exemplo-transportes@teste.com", razaoSocial: "Rota Sul Transportes (exemplo)", base: "980000000002", nomeResponsavel: "Responsável da Rota Sul (exemplo)", telefone: "(47) 90000-0003" },
+  { chave: "escritorio", email: "exemplo-escritorio@teste.com", razaoSocial: "Escritório Contábil Farol (exemplo)", base: "980000000003", nomeResponsavel: "Responsável do Escritório (exemplo)", telefone: "(47) 90000-0004" },
 ];
 
 const VAGAS = [
@@ -104,28 +107,40 @@ function dataDaqui(dias, agora) {
   return new Date(agora.getTime() + dias * UM_DIA).toISOString().slice(0, 10);
 }
 
-// A senha é aleatória e ninguém sabe: essas contas existem só para mostrar vagas.
-async function garantirEmpresa({ email, razaoSocial, base }) {
+// Conta de empresa completa e validada, com a senha da demonstração. Se o
+// e-mail já é de outro perfil, para: melhor avisar do que mexer na conta.
+async function garantirEmpresa({ email, razaoSocial, base, nomeResponsavel, telefone }, senhaHash) {
   const cnpj = cnpjComDigitos(base);
   if (!cnpjValido(cnpj)) throw new Error(`CNPJ gerado inválido: ${cnpj}`);
 
-  const usuario = await banco.usuario.upsert({
-    where: { email },
-    update: {},
-    create: { email, perfil: "EMPRESA", senhaHash: crypto.randomBytes(32).toString("hex") },
-  });
+  const existente = await banco.usuario.findUnique({ where: { email } });
+  if (existente && existente.perfil !== "EMPRESA") {
+    throw new Error(`O e-mail ${email} já é de uma conta de ${existente.perfil.toLowerCase()}.`);
+  }
+
+  const usuario = existente
+    ? await banco.usuario.update({ where: { id: existente.id }, data: { senhaHash } })
+    : await banco.usuario.create({ data: { email, perfil: "EMPRESA", senhaHash } });
 
   return banco.empresa.upsert({
     where: { usuarioId: usuario.id },
-    update: { status: "VALIDADA" },
-    create: { usuarioId: usuario.id, razaoSocial, cnpj, status: "VALIDADA" },
+    update: { status: "VALIDADA", nomeResponsavel, telefone },
+    create: { usuarioId: usuario.id, razaoSocial, cnpj, status: "VALIDADA", nomeResponsavel, telefone },
   });
 }
 
 async function criarExemplos() {
+  const senha = process.env.DEMO_SENHA || "";
+  if (senha.length < TAMANHO_MINIMO_DA_SENHA) {
+    console.error(`Preencha DEMO_SENHA no .env com pelo menos ${TAMANHO_MINIMO_DA_SENHA} caracteres.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const senhaHash = await gerarHash(senha);
   const agora = new Date();
   const empresas = {};
-  for (const dados of EMPRESAS) empresas[dados.chave] = await garantirEmpresa(dados);
+  for (const dados of EMPRESAS) empresas[dados.chave] = await garantirEmpresa(dados, senhaHash);
 
   let criadas = 0;
   for (const { empresa, dias, ...campos } of VAGAS) {
@@ -144,6 +159,8 @@ async function criarExemplos() {
   }
 
   console.log(`${criadas} vaga(s) de exemplo criada(s); ${VAGAS.length - criadas} já existia(m).`);
+  console.log("Empresas (senha: a do DEMO_SENHA):");
+  for (const { email, razaoSocial } of EMPRESAS) console.log(`  ${razaoSocial}: ${email}`);
 }
 
 criarExemplos()
