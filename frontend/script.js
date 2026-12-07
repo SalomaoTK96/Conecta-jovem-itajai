@@ -2098,7 +2098,14 @@ if (painelDeCandidatos) {
         }
     }
 
+    // DEF-19: salvar um status recarrega a lista, e trocar o filtro logo em
+    // seguida dispara outro pedido. Se a resposta antiga chegasse por último,
+    // ela sobrescrevia a lista: filtro em "Aprovada" mostrando todo mundo.
+    // Cada pedido ganha um número, e só a resposta do mais recente vale.
+    let ultimoPedido = 0;
+
     async function carregarCandidatos() {
+        const estePedido = ++ultimoPedido;
         const status = filtro.value;
         const busca = new URLSearchParams({ vagaId: vagaId || "" });
         if (status) busca.set("status", status);
@@ -2106,6 +2113,7 @@ if (painelDeCandidatos) {
         try {
             const resposta = await chamarComToken(`/empresas/candidaturas?${busca}`);
             const corpo = await resposta.json().catch(() => ({}));
+            if (estePedido !== ultimoPedido) return;
 
             if (resposta.status === 401) {
                 esquecerToken();

@@ -106,3 +106,32 @@ Drive da disciplina, pasta **Conecta Jovem Itajaí**, uma subpasta por tipo de t
 | `05-seguranca` | Testes de segurança e LGPD, `npm audit` (29/11 e 16/11), prints do XSS e relatórios do ZAP (CT17 a CT24, CT28) |
 | `06-usabilidade-e-acessibilidade` | Lighthouse de 29/11 (com o resumo em print), de 16/11 (antes e depois) e o relatório do DEF-13 antes da correção (CT27) |
 | `07-regressao` | GitHub Actions na `main`, no PR #30 (DEF-12) e no PR #17, e as suítes reexecutadas depois das correções (CT26) |
+
+## 7. Uso de inteligência artificial
+
+A equipe usou o **Claude** (assistente de IA da Anthropic) ao longo do projeto e da M3. Registramos isso aqui para deixar claro o que foi feito com ajuda da ferramenta e o que ficou com a equipe.
+
+**Onde o Claude foi usado:**
+
+- **Código:** escrever e ajustar o back-end (rotas, regras de negócio, migrações do banco), as telas e o CSS, sempre a partir dos cards do Trello e dos critérios de aceitação definidos pela equipe.
+- **Revisão de código:** ler o código atrás de defeitos e de falhas de segurança. O DEF-01 (XSS no título da vaga), por exemplo, foi achado lendo o código que monta os avisos.
+- **Testes:** escrever os testes de unidade, de integração, E2E e de carga; rodar as suítes; gerar os logs com data e hora, os gráficos e os vídeos das evidências.
+- **Documentos:** redigir o plano de testes, os casos de teste, o relatório de defeitos, este relatório e o roteiro da apresentação, a partir dos resultados reais das ferramentas.
+- **Organização:** abrir pull requests, atualizar o Trello e montar as pastas de evidências.
+
+**O que ficou com a equipe:**
+
+- Definir o escopo, as prioridades e o que entra em cada sprint.
+- Revisar e decidir o merge de cada pull request.
+- Olhar o sistema rodando. Problemas como o selo ilegível no tema escuro (DEF-16) e o botão sem texto (DEF-18) foram apontados pela equipe.
+- Tirar os prints de tela inteira com o relógio do Windows, que estão nas evidências.
+- Decidir não registrar resultados de usabilidade sem ter feito o teste com pessoas (seção 4).
+
+**Como controlamos o que a IA produziu:**
+
+- Todo código passou pelos mesmos testes automatizados e pela verificação do GitHub que o resto do projeto.
+- Os números deste relatório vêm da saída das ferramentas (Node, Playwright, Lighthouse, OWASP ZAP, `npm audit`), não de estimativas. As evidências no Drive permitem conferir cada um.
+- A IA também erra, e os testes pegaram isso. O DEF-12 foi introduzido por uma mudança feita com ajuda do Claude e barrado pela verificação do GitHub antes de chegar à `main`. Os números de requisito trocados no plano de testes (usabilidade marcada como RNF05) também foram achados e corrigidos na revisão.
+
+Os commits estão no nome do integrante que pediu e revisou cada mudança.
+
