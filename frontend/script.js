@@ -736,6 +736,16 @@ if (formularioDeValidacao) {
 // PERFIL DO JOVEM (US04)
 // =========================
 
+// Trava (ou destrava) os campos e botões de um formulário. Usado enquanto os
+// dados salvos ainda estão vindo do servidor: se o usuario começa a digitar
+// antes, a resposta chega logo depois e apaga o que ele escreveu, e aí ele
+// salva o formulário em branco sem perceber (DEF-20).
+function travarCampos(area, travar) {
+    area.querySelectorAll("input, textarea, select, button").forEach((campo) => {
+        campo.disabled = travar;
+    });
+}
+
 const formularioDePerfil = document.querySelector("#form-perfil");
 
 // Mostra se o perfil está completo ou o que falta (RN02).
@@ -801,9 +811,11 @@ if (formularioDePerfil) {
     }
 
     async function carregarPerfil() {
+        travarCampos(formularioDePerfil, true);
         try {
             const resposta = await chamarComToken("/perfil");
             const corpo = await resposta.json().catch(() => ({}));
+            travarCampos(formularioDePerfil, false);
 
             if (resposta.ok) {
                 preencherPerfil(formularioDePerfil, corpo);
@@ -812,6 +824,7 @@ if (formularioDePerfil) {
 
             avisarRecusa(resposta, corpo, "Não foi possível abrir o perfil.");
         } catch (erro) {
+            travarCampos(formularioDePerfil, false);
             mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
         }
     }
@@ -1621,12 +1634,14 @@ if (painelDoCurriculo) {
     }
 
     async function carregar() {
+        travarCampos(painelDoCurriculo, true);
         try {
             const [resposta, sessao] = await Promise.all([
                 chamarComToken("/curriculo"),
                 chamarComToken("/sessao/eu"),
             ]);
             const corpo = await resposta.json().catch(() => ({}));
+            travarCampos(painelDoCurriculo, false);
 
             if (sessao.ok) nomeDoJovem = (await sessao.json()).nome || "";
 
@@ -1637,6 +1652,7 @@ if (painelDoCurriculo) {
 
             avisarRecusa(resposta, corpo, "Não foi possível abrir o currículo.");
         } catch (erro) {
+            travarCampos(painelDoCurriculo, false);
             mostrarAviso(aviso, "erro", "Não conseguimos falar com o servidor. Confira a conexão e tente de novo.");
         }
     }
